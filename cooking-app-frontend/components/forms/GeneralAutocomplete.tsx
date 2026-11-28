@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { SquareX, RotateCw } from "lucide-react";
+import { SquareX, RotateCw, Check, Search } from "lucide-react";
 
 import { UnauthorizedError } from "@/lib/errors";
 
@@ -39,6 +39,7 @@ export default function GeneralAutocomplete<T>({
 }: Props<T>) {
   const router = useRouter();
   const t = useTranslations(translationsKey);
+  const gt = useTranslations("General");
 
   const [query, setQuery] = useState(value ? getName(value) : "");
   const [options, setOptions] = useState<T[]>([]);
@@ -141,37 +142,92 @@ export default function GeneralAutocomplete<T>({
         <label className="text-xs font-medium text-gray-300">{label}</label>
       )}
 
-      <div className="relative">
-        <input
-          className={[
-            "mt-1 w-full rounded-xl border bg-white/5 text-sm text-white",
-            "px-3 py-2.5 pr-10 outline-none",
-            "focus:ring-2 focus:ring-black/10",
-            showShadow ? "shadow-hard-br" : "",
-            error
-              ? "border-red-500 focus:ring-2 focus:ring-red-500/50"
-              : "border-white/20 focus:border-custom-sand-dune focus:ring-2 focus:ring-custom-sand-dune/30 hover:bg-white/10",
-          ].join(" ")}
-          value={query}
-          onChange={(e) => handleChange(e.target.value)}
-          onFocus={() => {
-            setOpen(true);
-            if (options.length === 0) {
-              void loadOptions(""); // default results
-            }
-          }}
-          placeholder={t("typeToSearch")}
-        />
+      {/* Selection area */}
+      <div
+        className={[
+          "relative mt-2 rounded-xl border border-dashed",
+          "bg-white/3 transition-colors",
+          "focus-within:border-custom-sand-dune",
+          "focus-within:bg-white/6",
+          showShadow ? "shadow-hard-br" : "",
+          error ? "border-red-500" : "border-white/30",
+        ].join(" ")}
+      >
 
-        {open && (
-          <div className="absolute z-20 mt-2 w-full rounded-lg bg-gray-800 shadow-sm overflow-hidden">
-            <div className="max-h-60 overflow-auto">
-              {!loading && options.length === 0 ? (
-                <div className="px-3 py-3 text-sm text-gray-500">
-                  {t("errors.noResults")}
-                </div>
-              ) : (
-                options.map((item, i) => (
+        {/* Input */}
+        <div className="flex items-center px-3">
+          <Search size={15} className="text-custom-sand-dune mr-2" />
+          <input
+            className={[
+              "w-full bg-transparent text-sm text-white",
+              "px-0 py-3 outline-none",
+              "placeholder:text-gray-500",
+              value ? "pr-10" : "",
+            ].join(" ")}
+            value={query}
+            onChange={(e) => handleChange(e.target.value)}
+            onFocus={() => {
+              setOpen(true);
+
+              if (options.length === 0) {
+                void loadOptions("");
+              }
+            }}
+            placeholder={gt("searchAndSelect")}
+          />
+
+          {loading && (
+            <RotateCw
+              className="animate-spin text-custom-sand-dune shrink-0"
+              size={17}
+            />
+          )}
+
+          {value && !loading && (
+            <button
+              type="button"
+              onClick={() => {
+                onClear();
+                setQuery("");
+                setOptions([]);
+                setOpen(false);
+                clearedForSelectionRef.current = false;
+                abortRef.current?.abort();
+              }}
+              className="shrink-0 text-gray-400 hover:text-red-400 transition-colors"
+              aria-label={gt("clearSelection")}
+            >
+              <SquareX size={19} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Dropdown */}
+      {open && (
+        <div
+          className="absolute z-20 mt-2 w-full overflow-hidden
+        rounded-xl border border-white/15 bg-gray-800 shadow-xl"
+        >
+          <div className="px-3 py-2 border-b border-white/10">
+            <span
+              className="text-[10px] uppercase tracking-wider
+            text-gray-500 font-semibold"
+            >
+              {gt("availableOptions")}
+            </span>
+          </div>
+
+          <div className="max-h-60 overflow-auto p-1.5">
+            {!loading && options.length === 0 ? (
+              <div className="px-3 py-4 text-sm text-gray-500 text-center">
+                {t("errors.noResults")}
+              </div>
+            ) : (
+              options.map((item, i) => {
+                const isSelected = !!value && getName(value) === getName(item);
+
+                return (
                   <button
                     key={i}
                     type="button"
@@ -179,43 +235,52 @@ export default function GeneralAutocomplete<T>({
                       onSelect(item);
                       setOpen(false);
                       setQuery(getName(item));
+                      clearedForSelectionRef.current = false;
                     }}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-gray-700 cursor-pointer border border-white/10"
+                    className={[
+                      "flex items-center justify-between w-full",
+                      "rounded-lg px-3 py-2.5 text-left",
+                      "transition-colors",
+                      isSelected
+                        ? "bg-custom-sand-dune/15"
+                        : "hover:bg-white/10",
+                    ].join(" ")}
                   >
-                    <div className="font-medium text-gray-300">
+                    <span
+                      className={[
+                        "text-sm",
+                        isSelected
+                          ? "text-custom-sand-dune font-semibold"
+                          : "text-gray-200",
+                      ].join(" ")}
+                    >
                       {getName(item)}
-                    </div>
+                    </span>
+
+                    {isSelected ? (
+                      <Check size={16} className="text-custom-sand-dune" />
+                    ) : (
+                      <span className="text-gray-500">
+                        <Search size={14} />
+                      </span>
+                    )}
                   </button>
-                ))
-              )}
-            </div>
+                );
+              })
+            )}
           </div>
-        )}
+        </div>
+      )}
 
-        {value && (
-          <button
-            type="button"
-            onClick={() => {
-              onClear();
-              setQuery("");
-              setOptions([]);
-              setOpen(false);
-              abortRef.current?.abort();
-            }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-gray-100"
-            aria-label="Clear"
-          >
-            <SquareX size={24} />
-          </button>
-        )}
+      {/* Selected indicator */}
+      {value && !open && (
+        <div className="flex items-center gap-2 mt-2">
+          <Check size={13} className="text-green-400" />
+          <span className="text-xs text-gray-400">{gt("itemsSelected")}</span>
+        </div>
+      )}
 
-        {loading && (
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer">
-            <RotateCw className="animate-spin text-white" size={18} />
-          </div>
-        )}
-      </div>
-
+      {/* Error */}
       {error && (
         <p className="text-red-400 text-xs mt-1.5 font-medium animate-pulse">
           {error}

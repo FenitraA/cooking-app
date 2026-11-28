@@ -8,6 +8,10 @@
     "stock": "Stock",
     "totalCost": "Total cost",
     "itemsSelected": "item(s) selected",
+    "searchAndSelect": "Search and select...",
+    "availableOptions": "Available options",
+    "selectedItems": "Selected items",
+    "clearSelection": "Clear selection",
     "actions": {
       "installApp": "Install app",
       "selectAll": "Select all",
@@ -101,9 +105,6 @@
     "countLabel": "Total",
     "editTitle": "Ingredient details",
     "typeToSearch": "Ingredient name",
-    "searchAndSelect": "Search and select...",
-    "availableOptions": "Available options",
-    "selectedItems": "Selected items",
     "images": {
       "choose": "Choose an image",
       "chooseNew": "Choose a new image"

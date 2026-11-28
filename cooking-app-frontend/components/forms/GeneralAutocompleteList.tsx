@@ -46,6 +46,7 @@ export default function GeneralAutocompleteList<T>({
 }: Props<T>) {
   const router = useRouter();
   const t = useTranslations(translationsKey);
+  const gt = useTranslations("General");
 
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState<T[]>([]);
@@ -162,7 +163,6 @@ export default function GeneralAutocompleteList<T>({
 
       <div className="flex items-end gap-2 mt-1">
         <div className="relative flex-1">
-
           {/* Search field */}
           <div
             className={[
@@ -195,7 +195,7 @@ export default function GeneralAutocompleteList<T>({
                     void loadOptions("");
                   }
                 }}
-                placeholder={t("searchAndSelect")}
+                placeholder={gt("searchAndSelect")}
               />
 
               {loading && (
@@ -218,7 +218,7 @@ export default function GeneralAutocompleteList<T>({
                   className="text-[10px] uppercase tracking-wider
           text-gray-500 font-semibold"
                 >
-                  {t("availableOptions")}
+                  {gt("availableOptions")}
                 </span>
               </div>
 
@@ -268,7 +268,7 @@ export default function GeneralAutocompleteList<T>({
         <div className="mt-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-gray-400">
-              {t("selectedItems")}
+              {gt("selectedItems")}
             </span>
 
             <span className="text-[10px] text-gray-500">{values.length}</span>

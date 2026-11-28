@@ -249,7 +249,7 @@ export default function IngredientListPage({
           {isDesc ? <SortDesc size={18} /> : <SortAsc size={18} />}
         </button>
       </div>
-      <div
+      {/* <div
         onClick={() => setIsImageViewList(!isImageViewList)}
         className="flex flex-row gap-6 justify-center items-center h-10 border border-white/20 px-3 rounded-lg bg-white/10 text-gray-300 cursor-pointer hover:bg-white/20 "
       >
@@ -257,7 +257,7 @@ export default function IngredientListPage({
         <span className="mr-2">
           {generalTranslations("actions.changeView")}
         </span>{" "}
-      </div>
+      </div> */}
     </div>
   );
 

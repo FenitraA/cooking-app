@@ -20,7 +20,7 @@ interface FieldProps {
 }
 
 const BASE_FIELD_CLASSES = `
-  w-full rounded-xl border bg-white/5 text-sm text-white
+  w-full h-10 rounded-xl border bg-white/5 text-sm text-white
   outline-none transition-all duration-200
   placeholder:text-gray-500 disabled:opacity-50
 `;

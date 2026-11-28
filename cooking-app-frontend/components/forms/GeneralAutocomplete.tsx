@@ -145,7 +145,7 @@ export default function GeneralAutocomplete<T>({
       {/* Selection area */}
       <div
         className={[
-          "relative mt-2 rounded-xl border border-dashed",
+          "flex relative mt-2 rounded-xl border border-dashed h-10 items-center",
           "bg-white/3 transition-colors",
           "focus-within:border-custom-sand-dune",
           "focus-within:bg-white/6",
@@ -160,7 +160,7 @@ export default function GeneralAutocomplete<T>({
           <input
             className={[
               "w-full bg-transparent text-sm text-white",
-              "px-0 py-3 outline-none",
+              "outline-none",
               "placeholder:text-gray-500",
               value ? "pr-10" : "",
             ].join(" ")}
@@ -273,12 +273,12 @@ export default function GeneralAutocomplete<T>({
       )}
 
       {/* Selected indicator */}
-      {value && !open && (
+      {/* {value && !open && (
         <div className="flex items-center gap-2 mt-2">
           <Check size={13} className="text-green-400" />
           <span className="text-xs text-gray-400">{gt("itemsSelected")}</span>
         </div>
-      )}
+      )} */}
 
       {/* Error */}
       {error && (

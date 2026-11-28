@@ -166,7 +166,7 @@ export default function GeneralAutocompleteList<T>({
           {/* Search field */}
           <div
             className={[
-              "relative rounded-xl border border-dashed",
+              "flex relative rounded-xl border border-dashed h-10 items-center",
               "bg-white/3 transition-colors",
               "focus-within:border-custom-sand-dune",
               "focus-within:bg-white/6",

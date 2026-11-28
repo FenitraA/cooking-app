@@ -38,6 +38,7 @@ import {
 import FilterSelect from "@/components/forms/FilterSelect";
 import SafeImage from "@/components/forms/SafeImage";
 import Field from "@/components/forms/Field";
+import React from "react";
 
 export default function IngredientListPage({
   refreshKey,
@@ -313,49 +314,38 @@ export default function IngredientListPage({
           {isImageViewList && (
             <div
               className="
-              grid
-              grid-cols-[repeat(auto-fill,minmax(220px,1fr))]
-              gap-4
-              overflow-y-auto
-              h-[60vh] lg:h-150
-            "
+                grid
+                grid-cols-[repeat(auto-fill,minmax(260px,1fr))]
+                gap-3
+                overflow-y-auto
+                h-[60vh] lg:h-150
+                content-start
+                px-1 py-2
+              "
             >
               {Object.entries(groupedIngredients).map(([groupId, group]) => (
-                <div key={groupId} className="col-span-full">
-                  {/* Divider */}
-                  <div
-                    className="
-                    grid
-                    grid-cols-[repeat(auto-fill,minmax(220px,1fr))]
-                    gap-4
-                  "
-                  >
-                    {group.map((item) => (
-                      <div
-                        key={item.ingredient.id}
-                        className="relative rounded-xl h-auto w-full cursor-pointer px-3"
-                        onClick={() => {
-                          setOpenEditModal(true);
-                          setSelectedIngredientID(item.ingredient.id);
-                        }}
-                      >
-                        <IngredientCard
-                          ingredientId={item.ingredient.id}
-                          name={item.ingredient.name}
-                          imageUrl={item.ingredient.imageUrl}
-                          unit={item.ingredientUnit.symbol}
-                          estimatedPrice={Number(
-                            item.ingredient.estimatedPrice,
-                          )}
-                          quantityLeft={item.quantityLeft}
-                          ingredientType={item.ingredientType.name}
-                          onImageClick={previewImage}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="border-t border-custom-sand-dune mt-8 w-11/12 mx-auto" />
-                </div>
+                <React.Fragment key={groupId}>
+                  {group.map((item) => (
+                    <div
+                      key={item.ingredient.id}
+                      onClick={() => {
+                        setOpenEditModal(true);
+                        setSelectedIngredientID(item.ingredient.id);
+                      }}
+                    >
+                      <IngredientCard
+                        ingredientId={item.ingredient.id}
+                        name={item.ingredient.name}
+                        imageUrl={item.ingredient.imageUrl}
+                        unit={item.ingredientUnit.symbol}
+                        estimatedPrice={Number(item.ingredient.estimatedPrice)}
+                        quantityLeft={item.quantityLeft}
+                        ingredientType={item.ingredientType.name}
+                        onImageClick={previewImage}
+                      />
+                    </div>
+                  ))}
+                </React.Fragment>
               ))}
             </div>
           )}

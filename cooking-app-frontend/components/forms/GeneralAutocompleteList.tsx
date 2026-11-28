@@ -258,7 +258,7 @@ export default function GeneralAutocompleteList<T>({
           type="button"
           onClick={addItem}
           disabled={!selectedItem}
-          className="h-11 px-3 rounded-lg bg-green-600 text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-green-700"
+          className="h-10 px-3 rounded-lg bg-green-600 text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-green-700"
         >
           <Plus size={18} />
         </button>

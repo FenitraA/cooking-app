@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { SquareX, RotateCw, Plus, Search } from "lucide-react";
+import { SquareX, RotateCw, Plus, Search, Check } from "lucide-react";
 
 import { UnauthorizedError } from "@/lib/errors";
 
@@ -137,14 +137,11 @@ export default function GeneralAutocompleteList<T>({
 
     const exists = values.some((item) => getKey(item) === getKey(selectedItem));
 
-    if (exists) {
-      setSelectedItem(null);
-      setQuery("");
-      return;
+    if (!exists) {
+      onChange([...values, selectedItem]);
     }
 
-    onChange([...values, selectedItem]);
-
+    // Reset the temporary selection
     setSelectedItem(null);
     setQuery("");
     setOptions([]);
@@ -162,26 +159,36 @@ export default function GeneralAutocompleteList<T>({
       )}
 
       <div className="flex items-end gap-2 mt-1">
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-0">
           {/* Search field */}
           <div
             className={[
-              "flex relative rounded-xl border border-dashed h-10 items-center",
+              "relative mt-2 rounded-xl border border-dashed",
+              "h-10 flex items-center",
               "bg-white/3 transition-colors",
               "focus-within:border-custom-sand-dune",
               "focus-within:bg-white/6",
               error ? "border-red-500" : "border-white/30",
             ].join(" ")}
           >
-            <div className="flex items-center px-3">
-              <Search size={17} className="text-gray-400 shrink-0" />
+            <div className="flex items-center w-full px-3 gap-2">
+              {/* Search / Selected indicator */}
+              <div className="w-5 shrink-0 flex items-center justify-center">
+                {selectedItem ? (
+                  <Check size={16} className="text-green-400" />
+                ) : (
+                  <Search size={15} className="text-custom-sand-dune" />
+                )}
+              </div>
 
+              {/* Input */}
               <input
-                className={[
-                  "w-full bg-transparent text-sm text-white",
-                  "px-3 py-3 outline-none",
-                  "placeholder:text-gray-500",
-                ].join(" ")}
+                className="
+            min-w-0 flex-1
+            bg-transparent text-sm text-white
+            outline-none
+            placeholder:text-gray-500
+          "
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -198,25 +205,33 @@ export default function GeneralAutocompleteList<T>({
                 placeholder={gt("searchAndSelect")}
               />
 
-              {loading && (
-                <RotateCw
-                  className="animate-spin text-custom-sand-dune shrink-0"
-                  size={17}
-                />
-              )}
+              {/* Fixed loading area */}
+              <div className="w-5 shrink-0 flex items-center justify-center">
+                {loading && (
+                  <RotateCw
+                    className="animate-spin text-custom-sand-dune"
+                    size={16}
+                  />
+                )}
+              </div>
             </div>
           </div>
 
           {/* Dropdown */}
           {open && (
             <div
-              className="absolute z-20 mt-2 w-full overflow-hidden
-      rounded-xl border border-white/15 bg-gray-800 shadow-xl"
+              className="
+          absolute z-20 mt-2 w-full overflow-hidden
+          rounded-xl border border-white/15
+          bg-gray-800 shadow-xl
+        "
             >
               <div className="px-3 py-2 border-b border-white/10">
                 <span
-                  className="text-[10px] uppercase tracking-wider
-          text-gray-500 font-semibold"
+                  className="
+            text-[10px] uppercase tracking-wider
+            text-gray-500 font-semibold
+          "
                 >
                   {gt("availableOptions")}
                 </span>
@@ -237,9 +252,11 @@ export default function GeneralAutocompleteList<T>({
                         setQuery(getName(item));
                         setOpen(false);
                       }}
-                      className="flex items-center justify-between w-full
-                rounded-lg px-3 py-2.5 text-left
-                hover:bg-white/10 transition-colors"
+                      className="
+                  flex items-center justify-between w-full
+                  rounded-lg px-3 py-2.5 text-left
+                  hover:bg-white/10 transition-colors
+                "
                     >
                       <span className="text-sm text-gray-200">
                         {getName(item)}
@@ -254,51 +271,64 @@ export default function GeneralAutocompleteList<T>({
           )}
         </div>
 
+        {/* Add button */}
         <button
           type="button"
           onClick={addItem}
           disabled={!selectedItem}
-          className="h-10 px-3 rounded-lg bg-green-600 text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-green-700"
+          className="
+            h-10 w-10 shrink-0
+            flex items-center justify-center
+            rounded-lg
+            bg-green-600 text-white
+            transition-colors
+            hover:bg-green-700
+            disabled:opacity-40
+            disabled:cursor-not-allowed
+          "
+          aria-label={gt("add")}
         >
           <Plus size={18} />
         </button>
       </div>
+      <div className="w-xs max-w-full">
+        {values.length > 0 && (
+          <div className="mt-3">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-gray-400">
+                {gt("selectedItems")}
+              </span>
 
-      {values.length > 0 && (
-        <div className="mt-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-gray-400">
-              {gt("selectedItems")}
-            </span>
+              <span className="text-[10px] text-gray-500">{values.length}</span>
+            </div>
 
-            <span className="text-[10px] text-gray-500">{values.length}</span>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {values.map((item) => (
-              <div
-                key={getKey(item)}
-                className="flex items-center gap-2 rounded-full
-            border border-custom-sand-dune/30
-            bg-custom-sand-dune/10 px-3 py-1.5"
-              >
-                <span className="text-xs text-custom-sand-dune">
-                  {getName(item)}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => removeItem(item)}
-                  className="text-custom-sand-dune/70
-              hover:text-red-400 transition-colors"
+            <div className="flex flex-wrap gap-2">
+              {values.map((item) => (
+                <div
+                  key={getKey(item)}
+                  className="flex items-center gap-2 rounded-full
+                border border-custom-sand-dune/30
+                bg-custom-sand-dune/10 px-3 py-1.5"
                 >
-                  <SquareX size={14} />
-                </button>
-              </div>
-            ))}
+                  <span className="text-xs text-custom-sand-dune">
+                    {getName(item)}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item)}
+                    className="text-custom-sand-dune/70
+              hover:text-red-400 transition-colors"
+                  >
+                    <SquareX size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
+
       {error && (
         <p className="text-red-400 text-xs mt-1.5 font-medium animate-pulse">
           {error}

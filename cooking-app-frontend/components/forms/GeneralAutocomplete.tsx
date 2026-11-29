@@ -145,7 +145,8 @@ export default function GeneralAutocomplete<T>({
       {/* Selection area */}
       <div
         className={[
-          "flex relative mt-2 rounded-xl border border-dashed h-10 items-center",
+          "relative mt-2 rounded-xl border border-dashed",
+          "h-10 flex items-center",
           "bg-white/3 transition-colors",
           "focus-within:border-custom-sand-dune",
           "focus-within:bg-white/6",
@@ -153,17 +154,25 @@ export default function GeneralAutocomplete<T>({
           error ? "border-red-500" : "border-white/30",
         ].join(" ")}
       >
-
         {/* Input */}
-        <div className="flex items-center px-3">
-          <Search size={15} className="text-custom-sand-dune mr-2" />
+        <div className="flex items-center px-3 py-2 gap-2">
+          {/* Search / Selected indicator */}
+          <div className="w-5 shrink-0 flex items-center justify-center">
+            {value ? (
+              <Check size={16} className="text-green-400" />
+            ) : (
+              <Search size={15} className="text-custom-sand-dune" />
+            )}
+          </div>
+
+          {/* Input */}
           <input
-            className={[
-              "w-full bg-transparent text-sm text-white",
-              "outline-none",
-              "placeholder:text-gray-500",
-              value ? "pr-10" : "",
-            ].join(" ")}
+            className="
+              min-w-0 flex-1
+              bg-transparent text-sm text-white
+              outline-none
+              placeholder:text-gray-500
+            "
             value={query}
             onChange={(e) => handleChange(e.target.value)}
             onFocus={() => {
@@ -176,30 +185,31 @@ export default function GeneralAutocomplete<T>({
             placeholder={gt("searchAndSelect")}
           />
 
-          {loading && (
-            <RotateCw
-              className="animate-spin text-custom-sand-dune shrink-0"
-              size={17}
-            />
-          )}
-
-          {value && !loading && (
-            <button
-              type="button"
-              onClick={() => {
-                onClear();
-                setQuery("");
-                setOptions([]);
-                setOpen(false);
-                clearedForSelectionRef.current = false;
-                abortRef.current?.abort();
-              }}
-              className="shrink-0 text-gray-400 hover:text-red-400 transition-colors"
-              aria-label={gt("clearSelection")}
-            >
-              <SquareX size={19} />
-            </button>
-          )}
+          {/* Fixed action area */}
+          <div className="w-6 shrink-0 flex items-center justify-center">
+            {loading ? (
+              <RotateCw
+                className="animate-spin text-custom-sand-dune"
+                size={17}
+              />
+            ) : value ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onClear();
+                  setQuery("");
+                  setOptions([]);
+                  setOpen(false);
+                  clearedForSelectionRef.current = false;
+                  abortRef.current?.abort();
+                }}
+                className="text-gray-400 hover:text-red-400 transition-colors"
+                aria-label={gt("clearSelection")}
+              >
+                <SquareX size={18} />
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 

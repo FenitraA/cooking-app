@@ -12,6 +12,7 @@
     "availableOptions": "Options disponibles",
     "selectedItems": "Options choisies",
     "clearSelection": "Effacer la selection",
+    "add" : "Ajouter",
     "actions": {
       "selectAll": "Tout sélectionner",
       "deselectAll": "Tout désélectionner",

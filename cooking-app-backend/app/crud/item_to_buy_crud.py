@@ -74,6 +74,28 @@ class ItemToBuyCRUD:
         await db.flush()
         return item_to_buy
 
+    async def soft_delete_batch(
+            self, db: AsyncSession, household_id: str, item_to_buy_ids: list[str]
+    ) -> int:
+        if not item_to_buy_ids:
+            return 0
+
+        result = await db.execute(
+            update(ItemToBuy)
+            .where(
+                ItemToBuy.ref_household_id == household_id,
+                ItemToBuy.id.in_(item_to_buy_ids),
+                ItemToBuy.state > 0,
+            )
+            .values(
+                state=-1,
+                updated_at=datetime.now(UTC),
+            )
+        )
+
+        await db.flush()
+        return result.rowcount
+
     async def mark_as_bought(
         self,
         db: AsyncSession,

@@ -14,7 +14,7 @@ from app.schemas.item_to_buy import (
     ItemToBuyData,
     ItemToBuyRead,
     ItemToBuySearchResult,
-    ItemToBuyUpdateData,
+    ItemToBuyUpdateData, DeleteBatchItemToBuyData,
 )
 
 router = APIRouter(tags=["ItemsToBuy"])
@@ -71,6 +71,23 @@ async def delete_item_to_buy(
     household_id = current_user["ref_household_id"]
     result = await item_to_buy_crud_instance.soft_delete(
         db, household_id, delete_data.item_to_buy_id
+    )
+    await db.commit()
+    await FastAPICache.clear(namespace="items_to_buy:list")
+    return result
+
+@router.patch("/delete-batch", response_model=ItemToBuyBase)
+@limiter.limit("20/minute")
+# @handle_endpoint_errors()
+async def delete_item_to_buy(
+    request: Request,
+    delete_data: DeleteBatchItemToBuyData,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_roles(settings.BASIC_ROLE_DENOMINATION)),
+):
+    household_id = current_user["ref_household_id"]
+    result = await item_to_buy_crud_instance.soft_delete_batch(
+        db, household_id, delete_data.item_to_buy_ids
     )
     await db.commit()
     await FastAPICache.clear(namespace="items_to_buy:list")

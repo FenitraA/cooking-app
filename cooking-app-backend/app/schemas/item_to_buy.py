@@ -57,6 +57,9 @@ class ChangeStateToBoughtData(BaseModel):
 class DeleteItemToBuyData(BaseModel):
     item_to_buy_id: str
 
+class DeleteBatchItemToBuyData(BaseModel):
+    item_to_buy_ids: list[str]
+
 
 class ItemToBuyUpdateData(BaseModel):
     """Schema used to update an item to buy."""

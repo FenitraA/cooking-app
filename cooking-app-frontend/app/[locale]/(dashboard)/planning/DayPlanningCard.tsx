@@ -23,6 +23,7 @@ export default function DayPlanningCard({
   onEdit,
 }: DayPlanningCardProps) {
   const translations = useTranslations("Planning");
+  const generalTranslations = useTranslations("General");
 
   return (
     <div className="flex flex-col rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-lg overflow-hidden min-w-72 transition-all duration-200 hover:border-white/25">
@@ -72,7 +73,7 @@ export default function DayPlanningCard({
 
               <div className="flex items-center gap-2 shrink-0">
                 <span
-                  title="Servings"
+                  title={translations("servings")}
                   className="rounded-full bg-custom-sand-dune/20 border border-custom-sand-dune/35 px-2.5 py-0.5 text-xs font-semibold text-custom-sand-dune"
                 >
                   {planningRecipe.planningRecipe.nbServing}
@@ -97,7 +98,7 @@ export default function DayPlanningCard({
 
       {/* Footer Total */}
       <div className="flex items-center justify-between border-t border-white/15 bg-white/3 px-4 py-3 text-sm font-semibold">
-        <span className="text-gray-300">Total</span>
+        <span className="text-gray-300">{generalTranslations("labels.total")}</span>
         <span className="text-custom-money-green">
           💰 {formatNumberToCurrency(totalPrice)}
         </span>

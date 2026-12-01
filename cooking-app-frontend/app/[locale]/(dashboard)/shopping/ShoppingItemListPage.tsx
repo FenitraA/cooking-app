@@ -240,7 +240,6 @@ export default function ShoppingItemListPage() {
                 `}
             >
               <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-5">
-                
                 <div className="flex pl-5 items-center gap-2.5 min-w-0 lg:flex-1">
                   <div className="min-w-0">
                     <h3 className="font-semibold text-sm text-gray-100 truncate">
@@ -256,7 +255,7 @@ export default function ShoppingItemListPage() {
                   {/* Price Group */}
                   <div className="min-w-0">
                     <p className="text-[9px] uppercase tracking-wider text-gray-500 mb-1">
-                      Unit price
+                      {generalTranslations("labels.unitPrice")}
                     </p>
 
                     <p className="font-semibold text-xs text-custom-money-green truncate">
@@ -266,18 +265,18 @@ export default function ShoppingItemListPage() {
                   {/* Quantity Group */}
                   <div className="min-w-0 lg:w-28">
                     <p className="text-[9px] uppercase tracking-wider text-gray-500 mb-1">
-                      Quantity
+                      {generalTranslations("labels.quantity")}
                     </p>
 
                     <p className="font-semibold text-xs text-gray-200 truncate">
                       {formatNumber(item.shoppingItem.unitsBought)}{" "}
-                      {item.ingredientUnit ?? "pc"}
+                      {item.ingredientUnit ?? generalTranslations("unitPiece")}
                     </p>
                   </div>
                   {/* Total */}
                   <div className="min-w-0 lg:w-32">
                     <p className="text-[9px] uppercase tracking-wider text-gray-500 mb-1">
-                      Total
+                      {generalTranslations("labels.total")}
                     </p>
 
                     <p className="font-bold text-sm text-custom-money-green truncate">

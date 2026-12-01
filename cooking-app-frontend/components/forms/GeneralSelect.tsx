@@ -37,7 +37,8 @@ export default function GeneralSelect<T>({
   className,
 }: Props<T>) {
   const router = useRouter();
-  const t = useTranslations(translationsKey);
+  const translation = useTranslations(translationsKey);
+  const generalTranslations = useTranslations("General");
 
   const [query, setQuery] = useState(value ? getName(value) : "");
   const [options, setOptions] = useState<T[]>([]);
@@ -161,7 +162,7 @@ export default function GeneralSelect<T>({
               void loadOptions(""); // default results
             }
           }}
-          placeholder={t("typeToSearch")}
+          placeholder={translation("typeToSearch")}
         />
 
         {open && (
@@ -169,7 +170,7 @@ export default function GeneralSelect<T>({
             <div className="max-h-60 overflow-auto">
               {!loading && options.length === 0 ? (
                 <div className="px-3 py-3 text-sm text-gray-500">
-                  {t("errors.noResults")}
+                  {translation("errors.noResults")}
                 </div>
               ) : (
                 options.map((item, i) => (
@@ -205,7 +206,7 @@ export default function GeneralSelect<T>({
               abortRef.current?.abort();
             }}
             className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-gray-100"
-            aria-label="Clear"
+            aria-label={generalTranslations("aria.clear")}
           >
             <SquareX size={24} />
           </button>

@@ -391,7 +391,7 @@ export default function PlanningList({
                     {/* Price Group */}
                     <div className="min-w-0">
                       <p className="text-[9px] uppercase tracking-wider text-gray-500 mb-1">
-                        Unit price
+                        {generalTranslations("labels.unitPrice")}
                       </p>
 
                       <p className="font-semibold text-xs text-custom-money-green truncate">
@@ -401,18 +401,18 @@ export default function PlanningList({
                     {/* Quantity Group */}
                     <div className="min-w-0 lg:w-28">
                       <p className="text-[9px] uppercase tracking-wider text-gray-500 mb-1">
-                        Quantity
+                        {generalTranslations("labels.quantity")}
                       </p>
 
                       <p className="font-semibold text-xs text-gray-200 truncate">
                         {formatNumber(item.recipeIngredientBase.quantity)}{" "}
-                        {item.ingredientUnit ?? "pc"}
+                        {item.ingredientUnit ?? generalTranslations("unitPiece")}
                       </p>
                     </div>
                     {/* Total */}
                     <div className="min-w-0 lg:w-32">
                       <p className="text-[9px] uppercase tracking-wider text-gray-500 mb-1">
-                        Total
+                        {generalTranslations("labels.total")}
                       </p>
 
                       <p className="font-bold text-sm text-custom-money-green truncate">

@@ -52,7 +52,7 @@ export default function DeleteConfirmModal({
             onClick={onCancel}
             className="h-10 w-36 px-3 py-1.5 rounded-md text-gray-200 text-sm bg-white/20 hover:bg-gray-800 cursor-pointer"
           >
-            Cancel
+            {generalTranslations("actions.cancel")}
           </button>
 
           <button
@@ -60,7 +60,7 @@ export default function DeleteConfirmModal({
             disabled={loading}
             className="h-10 w-36 px-3 py-1.5 rounded-md text-sm bg-custom-button-red text-white hover:bg-custom-button-red/80 disabled:opacity-50 cursor-pointer"
           >
-            {loading ? "Deleting..." : "Delete"}
+            {loading ? generalTranslations("deleting") : generalTranslations("actions.delete")}
           </button>
         </div>
       </ModalBody>

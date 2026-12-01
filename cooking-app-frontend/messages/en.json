@@ -16,7 +16,11 @@
     "confirmBatchDeletion": "Are you sure you want to delete the selected items?",
     "add": "Add",
     "unitPiece": "pc",
+    "deleting": "Deleting...",
+    "sortBy": "Sort by",
+    "fullView": "Full view",
     "aria": {
+      "clear" : "Clear",
       "selectItem": "Select item",
       "deselectItem": "Deselect item",
       "editItem": "Edit item",
@@ -25,6 +29,8 @@
       "cancelEditing": "Cancel editing"
     },
     "actions": {
+      "delete": "Delete",
+      "cancel": "Cancel",
       "installApp": "Install app",
       "selectAll": "Select all",
       "deselectAll": "Deselect all",
@@ -266,7 +272,7 @@
     "createTitle": "Plan a recipe",
     "editTitle": "Planning details",
     "noRecipePlanned": "No recipe planned",
-    "servings": "servings",
+    "servings": "Servings",
     "ingredientsList": "Ingredients of the week",
     "fields": {
       "ingredients": "Ingredients",

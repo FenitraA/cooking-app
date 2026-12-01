@@ -288,7 +288,7 @@ export default function RecipeListPage() {
           <div className="relative max-w-5xl w-full h-[80vh] mx-4">
             <SafeImage
               src={selectedImage}
-              alt="Full view"
+              alt={generalTranslations("fullView")}
               fill
               sizes="100vw"
               className="object-contain"

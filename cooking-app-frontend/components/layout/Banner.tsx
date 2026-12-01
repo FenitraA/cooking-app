@@ -17,8 +17,8 @@ export default function Bannert({
 }) {
   const router = useRouter();
 
-  const gt = useTranslations("General");
-  const ut = useTranslations("User");
+  const generalTranslations = useTranslations("General");
+  const translations = useTranslations("User");
 
   const pathname = usePathname();
   const locale = useLocale();
@@ -88,14 +88,14 @@ export default function Bannert({
             src="/images/logo.png"
             width={28}
             height={28}
-            alt="App logo"
+            alt={generalTranslations("appLogo")}
             className="drop-shadow-sm"
           />
         </div>
 
         <h1 className="text-md sm:text-2xl font-bold tracking-tight mt-0.5">
           <span className="bg-linear-to-r from-green-400 via-green-300 to-orange-400 bg-clip-text text-transparent">
-            {gt("appTitle")}
+            {generalTranslations("appTitle")}
           </span>
         </h1>
       </div>
@@ -187,7 +187,7 @@ export default function Bannert({
             "
               >
                 <Settings size={18} className="mr-3" />
-                {ut("settingTitle")}
+                {translations("settingTitle")}
               </Link>
 
               <button
@@ -200,7 +200,7 @@ export default function Bannert({
                 type="button"
               >
                 <LogOut size={18} className="mr-3" />
-                {gt("actions.logout")}
+                {generalTranslations("actions.logout")}
               </button>
               <InstallPrompt />
             </div>

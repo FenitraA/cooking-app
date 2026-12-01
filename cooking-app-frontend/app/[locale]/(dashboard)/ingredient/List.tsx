@@ -234,7 +234,7 @@ export default function IngredientListPage({
           icon={ArrowDownAZ}
           onChange={setSortBy}
           className="flex-1"
-          placeholder="Sort by"
+          placeholder={generalTranslations("sortBy")}
           options={[
             { value: "", label: "None" },
             { value: "quantityLeft", label: "Stock" },
@@ -462,7 +462,7 @@ export default function IngredientListPage({
           <div className="relative max-w-5xl w-full h-[80vh] mx-4">
             <SafeImage
               src={selectedImage}
-              alt="Full view"
+              alt={generalTranslations("fullView")}
               fill
               sizes="100vw"
               className="object-contain"

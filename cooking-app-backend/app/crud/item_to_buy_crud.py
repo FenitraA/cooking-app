@@ -27,6 +27,23 @@ class ItemToBuyCRUD:
         await db.refresh(item_to_buy)
         return item_to_buy
 
+    async def create_batch(
+            self, db: AsyncSession, data: list[ItemToBuyData]
+    ) -> list[ItemToBuy]:
+        items_to_buy = [
+            ItemToBuy(**item.model_dump())
+            for item in data
+        ]
+
+        db.add_all(items_to_buy)
+
+        await db.flush()
+
+        for item in items_to_buy:
+            await db.refresh(item)
+
+        return items_to_buy
+
     async def get_one(
         self, db: AsyncSession, item_to_buy_id: str
     ) -> ItemToBuyRead | None:

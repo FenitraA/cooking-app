@@ -11,6 +11,9 @@ from app.core.security import limiter, require_roles
 from app.crud.meal_crud import meal_crud_instance
 from app.crud.recipe_crud import recipe_crud_instance
 from app.db.database import get_db
+from app.crud.item_category_crud import item_category_crud_instance
+from app.crud.item_to_buy_crud import item_to_buy_crud_instance
+from app.schemas.item_to_buy import ItemToBuyBase
 from app.schemas.meal import (
     DeleteMealData,
     MealBase,
@@ -26,8 +29,9 @@ from app.schemas.recipe import (
     RecipeImageData,
     RecipeRead,
     RecipeSearchResult,
-    RecipeUpdateData,
+    RecipeUpdateData, RecipeToItemsToBuyData,
 )
+from app.services.shopping_service import items_to_buy_from_recipe
 
 router = APIRouter(tags=["Recipes"])
 
@@ -118,6 +122,29 @@ async def get_recipe(
 ):
     household_id = current_user["ref_household_id"]
     return await recipe_crud_instance.get_one(db, household_id, recipe_id)
+
+@router.post("/to-items-to-buy", response_model=list[ItemToBuyBase])
+@limiter.limit("30/minute")
+@cache(
+    expire=60 * 15, namespace="recipes:detail", key_builder=household_aware_key_builder
+)
+# @handle_endpoint_errors()
+async def get_recipe(
+    request: Request,
+    data: RecipeToItemsToBuyData,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_roles(settings.READ_ONLY_ROLE_DENOMINATION)),
+):
+    household_id = current_user["ref_household_id"]
+    recipe = await recipe_crud_instance.get_one(db, household_id, data.recipe_id)
+    ingredient_item_category = await item_category_crud_instance.get_ingredient_category(db)
+    items_to_buy_data = items_to_buy_from_recipe(household_id,recipe,ingredient_item_category)
+    results = await item_to_buy_crud_instance.create_batch(db, items_to_buy_data)
+
+    await db.commit()
+    await FastAPICache.clear(namespace="items_to_buy:list")
+
+    return results
 
 
 @router.patch("/update", response_model=RecipeRead)

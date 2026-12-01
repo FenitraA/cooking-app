@@ -60,6 +60,8 @@ class RecipeIngredientRead(BaseModel):
 class RecipeCreate(RecipeData):
     recipe_ingredients: list[RecipeIngredientBase]
 
+class RecipeToItemsToBuyData(BaseModel):
+    recipe_id: str
 
 class RecipeBase(RecipeData):
     id: str

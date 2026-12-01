@@ -71,6 +71,13 @@ export interface DeleteItemToBuyApiRequest {
 export type DeleteItemToBuyData =
   CamelCasedPropertiesDeep<DeleteItemToBuyApiRequest>;
 
+export interface DeleteItemToBuyBatchApiRequest {
+  item_to_buy_ids: string[];
+}
+
+export type DeleteItemToBuyBatchData =
+  CamelCasedPropertiesDeep<DeleteItemToBuyBatchApiRequest>;
+
 export interface ItemToBuyUpdateApiRequest {
   id: string;
   estimated_unit_price: string;

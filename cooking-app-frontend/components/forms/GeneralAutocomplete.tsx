@@ -145,7 +145,7 @@ export default function GeneralAutocomplete<T>({
       {/* Selection area */}
       <div
         className={[
-          "relative mt-2 rounded-xl border border-dashed",
+          "flex relative mt-2 rounded-xl border border-dashed",
           "h-10 flex items-center",
           "bg-white/3 transition-colors",
           "focus-within:border-custom-sand-dune",
@@ -155,7 +155,7 @@ export default function GeneralAutocomplete<T>({
         ].join(" ")}
       >
         {/* Input */}
-        <div className="flex items-center px-3 py-2 gap-2">
+        <div className="flex items-center px-3 py-2 gap-2 flex-1">
           {/* Search / Selected indicator */}
           <div className="w-5 shrink-0 flex items-center justify-center">
             {value ? (

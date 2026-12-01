@@ -16,6 +16,7 @@ import {
   SquareCheck,
   Undo2,
   Funnel,
+  Trash2,
 } from "lucide-react";
 import CustomPagination from "@/components/forms/CustomPagination";
 import {
@@ -24,13 +25,12 @@ import {
   ItemToBuySearchResult,
   ItemToBuyUpdateData,
   ShoppingBase,
-  ShoppingCreate,
   ShoppingCreateFromItemsToBuy,
 } from "@/lib/shopping/types";
 import {
-  createShopping,
   createShoppingFromItemsToBuy,
   deleteItemToBuy,
+  deleteItemToBuyBatch,
   fetchItemToBuySearch,
   updateItemToBuy,
 } from "@/lib/shopping/api";
@@ -43,8 +43,9 @@ import {
 } from "@/lib/utils";
 import { fetchIngredientByName } from "@/lib/ingredient/api";
 import Field from "@/components/forms/Field";
-import { itemToBuyToShoppingItem } from "@/lib/shopping/services";
 import DeleteConfirmModal from "@/components/forms/DeleteConfirmationModal";
+
+type DeleteMode = "single" | "batch";
 
 export default function ItemToBuyListPage({
   refreshKey,
@@ -68,6 +69,7 @@ export default function ItemToBuyListPage({
   const debouncedSearchParams = useDebounce(itemToBuySearchParams, 400);
 
   const [itemToBuyIDToDelete, setItemToBuyIDToDelete] = useState("");
+  const [deleteMode, setDeleteMode] = useState<DeleteMode>("single");
 
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -75,6 +77,7 @@ export default function ItemToBuyListPage({
 
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [batchDeleteLoading, setBatchDeleteLoading] = useState(false);
   const [editLoading, setEditLoading] = useState(false);
 
   const [itemsToBuy, setItemsToBuy] = useState<ItemToBuyRead[]>([]);
@@ -96,7 +99,7 @@ export default function ItemToBuyListPage({
     unitsToBuy: "0",
   });
 
-  //  Selection & Gathering States
+  // Selection & Gathering States
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isGathering, setIsGathering] = useState(false);
 
@@ -142,6 +145,7 @@ export default function ItemToBuyListPage({
       unitsToBuy: String(Number(item.itemToBuy.unitsToBuy)),
     });
   }
+
   async function saveEdit() {
     if (editLoading) return;
 
@@ -179,17 +183,53 @@ export default function ItemToBuyListPage({
       setEditLoading(false);
     }
   }
+
   async function handleDeleteItemToBuy() {
     setDeleteLoading(true);
     try {
       await deleteItemToBuy({ itemToBuyId: itemToBuyIDToDelete });
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(itemToBuyIDToDelete);
+        return next;
+      });
       onRefresh?.();
     } finally {
       setDeleteLoading(false);
       setOpenDeleteModal(false);
     }
   }
-  //  Selection Handlers
+
+  async function handleBatchDelete() {
+    if (batchDeleteLoading || selectedIds.size === 0) return;
+
+    const idsToDelete = [...selectedIds];
+    setBatchDeleteLoading(true);
+    setError(null);
+
+    try {
+      await deleteItemToBuyBatch({ itemToBuyIds: idsToDelete });
+
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        idsToDelete.forEach((id) => next.delete(id));
+        return next;
+      });
+      setOpenDeleteModal(false);
+      onRefresh?.();
+    } catch (e: unknown) {
+      if (e instanceof UnauthorizedError) {
+        router.replace("/login");
+        return;
+      }
+
+      setError(getErrorMessage(e));
+    } finally {
+      setBatchDeleteLoading(false);
+    }
+  }
+
+  // Selection Handlers
   const toggleSelectItem = (id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -209,14 +249,12 @@ export default function ItemToBuyListPage({
 
   const toggleSelectAll = () => {
     if (isAllSelected) {
-      // Unselect current page items
       setSelectedIds((prev) => {
         const next = new Set(prev);
         itemsToBuy.forEach((item) => next.delete(item.itemToBuy.id));
         return next;
       });
     } else {
-      // Select current page items
       setSelectedIds((prev) => {
         const next = new Set(prev);
         itemsToBuy.forEach((item) => next.add(item.itemToBuy.id));
@@ -285,7 +323,7 @@ export default function ItemToBuyListPage({
     setIsGathering(true);
 
     try {
-      let body: ShoppingCreateFromItemsToBuy = {
+      const body: ShoppingCreateFromItemsToBuy = {
         ...shopping,
         itemToBuyIds: [...selectedIds],
       };
@@ -312,12 +350,14 @@ export default function ItemToBuyListPage({
       setIsGathering(false);
     }
   }
+
   // Filter section control
   const [openFilters, setOpenFilters] = useState(false);
 
   function changeOpenFilter() {
     setOpenFilters((p) => !p);
   }
+
   const Filters = (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-end mb-3">
       <div className="col-span-1">
@@ -349,6 +389,9 @@ export default function ItemToBuyListPage({
       </div>
     </div>
   );
+
+  const isBusy = isGathering || batchDeleteLoading;
+  const fallbackUnit = generalTranslations("unitPiece");
 
   return (
     <div className="rounded-xl border w-full mx-auto min-h-full bg-white/10 py-4 px-3 sm:px-6 shadow-hard-br space-y-6">
@@ -390,10 +433,10 @@ export default function ItemToBuyListPage({
         )}
 
         {/* Select All Bar */}
-        <div className="relative flex items-center justify-between px-3 py-2 bg-white/5 rounded-lg border border-white/10 text-sm text-gray-300">
+        <div className="relative flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10 text-sm text-gray-300">
           <div
             onClick={toggleSelectAll}
-            className="flex items-center gap-2 hover:text-white transition-colors"
+            className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer"
           >
             {isAllSelected ? (
               <CheckSquare className="w-5 h-5 text-custom-sand-dune" />
@@ -402,16 +445,34 @@ export default function ItemToBuyListPage({
             )}
             <span>
               {isAllSelected
-                ? (generalTranslations("actions.deselectAll") ?? "Deselect All")
-                : (generalTranslations("actions.selectAll") ?? "Select All")}
+                ? generalTranslations("actions.deselectAll")
+                : generalTranslations("actions.selectAll")}
             </span>
           </div>
 
-          {selectedIds.size > 0 && (
-            <span className="text-xs text-custom-sand-dune font-medium">
-              {selectedIds.size} {generalTranslations("itemsSelected")}
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            {selectedIds.size > 0 && (
+              <>
+                <span className="text-xs text-custom-sand-dune font-medium">
+                  {selectedIds.size} {generalTranslations("itemsSelected")}
+                </span>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => {
+                    setDeleteMode("batch");
+                    setOpenDeleteModal(true);
+                  }}
+                  className="flex items-center justify-center h-9 px-3 border border-custom-button-red/60 bg-red-500/10 text-custom-button-red font-semibold rounded-lg hover:bg-red-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span className="ml-1.5 text-xs sm:text-sm">
+                    {generalTranslations("actions.deleteSelected")}
+                  </span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Item List */}
@@ -450,7 +511,11 @@ export default function ItemToBuyListPage({
                     <button
                       type="button"
                       onClick={() => toggleSelectItem(id)}
-                      aria-label={isSelected ? "Deselect item" : "Select item"}
+                      aria-label={
+                        isSelected
+                          ? generalTranslations("aria.deselectItem")
+                          : generalTranslations("aria.selectItem")
+                      }
                       aria-pressed={isSelected}
                       className="shrink-0 transition-transform hover:scale-110"
                     >
@@ -472,7 +537,7 @@ export default function ItemToBuyListPage({
                         {item.itemToBuy.name}
                       </h3>
                       <p className="text-[11px] text-gray-500">
-                        {item.ingredientUnit ?? "pc"} 
+                        {item.ingredientUnit ?? fallbackUnit}
                       </p>
                     </div>
                   </div>
@@ -482,7 +547,7 @@ export default function ItemToBuyListPage({
                     {/* Unit price */}
                     <div className="min-w-0">
                       <p className="text-[9px] uppercase tracking-wider text-gray-500 mb-1">
-                        Unit price
+                        {generalTranslations("labels.unitPrice")}
                       </p>
 
                       {isEditing ? (
@@ -509,7 +574,7 @@ export default function ItemToBuyListPage({
                     {/* Quantity */}
                     <div className="min-w-0 lg:w-28">
                       <p className="text-[9px] uppercase tracking-wider text-gray-500 mb-1">
-                        Quantity
+                        {generalTranslations("labels.quantity")}
                       </p>
 
                       {isEditing ? (
@@ -527,7 +592,7 @@ export default function ItemToBuyListPage({
                       ) : (
                         <p className="font-semibold text-xs text-gray-200 truncate">
                           {formatNumber(item.itemToBuy.unitsToBuy)}{" "}
-                          {item.ingredientUnit ?? "pc"}
+                          {item.ingredientUnit ?? fallbackUnit}
                         </p>
                       )}
                     </div>
@@ -535,7 +600,7 @@ export default function ItemToBuyListPage({
                     {/* Total */}
                     <div className="min-w-0 lg:w-32">
                       <p className="text-[9px] uppercase tracking-wider text-gray-500 mb-1">
-                        Total
+                        {generalTranslations("labels.total")}
                       </p>
 
                       <p className="font-bold text-sm text-custom-money-green truncate">
@@ -557,7 +622,7 @@ export default function ItemToBuyListPage({
                           type="button"
                           disabled={editLoading}
                           onClick={saveEdit}
-                          aria-label="Save changes"
+                          aria-label={generalTranslations("aria.saveChanges")}
                           className="p-1.5 rounded-lg text-custom-sand-dune hover:bg-custom-sand-dune/10 disabled:opacity-50"
                         >
                           {editLoading ? (
@@ -571,7 +636,7 @@ export default function ItemToBuyListPage({
                           type="button"
                           disabled={editLoading}
                           onClick={() => setEditingId(null)}
-                          aria-label="Cancel editing"
+                          aria-label={generalTranslations("aria.cancelEditing")}
                           className="p-1.5 rounded-lg text-gray-400 hover:bg-white/10 disabled:opacity-50"
                         >
                           <Undo2 size={17} />
@@ -581,7 +646,7 @@ export default function ItemToBuyListPage({
                       <button
                         type="button"
                         onClick={() => startEdit(item)}
-                        aria-label="Edit item"
+                        aria-label={generalTranslations("aria.editItem")}
                         className="p-1.5 rounded-lg text-gray-400 hover:text-custom-sand-dune hover:bg-custom-sand-dune/10"
                       >
                         <PenBox size={17} />
@@ -591,10 +656,11 @@ export default function ItemToBuyListPage({
                     <button
                       type="button"
                       onClick={() => {
-                        setOpenDeleteModal(true);
+                        setDeleteMode("single");
                         setItemToBuyIDToDelete(id);
+                        setOpenDeleteModal(true);
                       }}
-                      aria-label="Delete item"
+                      aria-label={generalTranslations("aria.deleteItem")}
                       className="p-1.5 rounded-lg text-gray-500 hover:text-custom-button-red hover:bg-red-500/10"
                     >
                       <SquareX size={17} />
@@ -606,19 +672,19 @@ export default function ItemToBuyListPage({
           })}
         </div>
 
-        {/* Floating / Bottom Gathering Action Bar */}
+        {/* Floating / Bottom Selection Action Bar */}
         {selectedIds.size > 0 && (
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between p-3 sm:p-4 bg-white/10 border border-custom-sand-dune rounded-xl text-gray-200 gap-4 lg:gap-8 mt-2 shadow-lg">
-            <div className="flex flex-row lg:flex-col justify-between lg:justify-start items-center lg:items-start text-sm">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between p-3 sm:p-4 bg-white/10 border border-custom-sand-dune rounded-xl text-gray-200 gap-4 xl:gap-6 mt-2 shadow-lg">
+            <div className="flex flex-row xl:flex-col justify-between xl:justify-start items-center xl:items-start text-sm shrink-0">
               <span className="text-white">
                 {selectedSummary.count} {generalTranslations("itemsSelected")}
               </span>
-              <span className="text-custom-money-green font-semibold text-lg lg:text-base">
+              <span className="text-custom-money-green font-semibold text-lg xl:text-base">
                 {formatNumberToCurrency(selectedSummary.totalCost)}
               </span>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto flex-1">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full xl:w-auto flex-1">
               <div className="w-full flex-1">
                 <Field
                   id="description"
@@ -642,21 +708,23 @@ export default function ItemToBuyListPage({
                 />
               </div>
 
-              <button
-                type="button"
-                disabled={isGathering}
-                onClick={handleSubmit}
-                className="flex items-center justify-center h-10 w-full sm:w-auto px-6 bg-custom-sand-dune text-gray-900 font-semibold rounded-lg hover:bg-opacity-90 transition-all disabled:opacity-50 cursor-pointer shrink-0"
-              >
-                {isGathering ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <ShoppingCart className="w-4 h-4" />
-                )}
-                <span className="ml-2">
-                  {translations("actions.registerShopping")}
-                </span>
-              </button>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={handleSubmit}
+                  className="flex items-center justify-center h-10 w-full sm:w-auto px-5 bg-custom-sand-dune text-gray-900 font-semibold rounded-lg hover:bg-opacity-90 transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  {isGathering ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <ShoppingCart className="w-4 h-4" />
+                  )}
+                  <span className="ml-2 text-xs sm:text-sm">
+                    {translations("actions.registerShopping")}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -674,11 +742,21 @@ export default function ItemToBuyListPage({
           </div>
         </div>
       </div>
+
       <DeleteConfirmModal
+        message={
+          deleteMode === "batch"
+            ? generalTranslations("confirmBatchDeletion", {
+                count: selectedIds.size,
+              })
+            : generalTranslations("confirmDeletion")
+        }
         open={openDeleteModal}
         onCancel={() => setOpenDeleteModal(false)}
-        onConfirm={handleDeleteItemToBuy}
-        loading={deleteLoading}
+        onConfirm={
+          deleteMode === "batch" ? handleBatchDelete : handleDeleteItemToBuy
+        }
+        loading={deleteMode === "batch" ? batchDeleteLoading : deleteLoading}
       />
     </div>
   );

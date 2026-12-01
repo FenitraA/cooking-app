@@ -12,10 +12,22 @@
     "availableOptions": "Options disponibles",
     "selectedItems": "Options choisies",
     "clearSelection": "Effacer la selection",
-    "add" : "Ajouter",
+    "confirmDeletion": "Êtes-vous sûr de vouloir supprimer cet élément ?",
+    "confirmBatchDeletion": "Êtes-vous sûr de vouloir supprimer les éléments sélectionnés ?",
+    "add": "Ajouter",
+    "unitPiece": "pc",
+    "aria": {
+      "selectItem": "Sélectionner l'article",
+      "deselectItem": "Désélectionner l'article",
+      "editItem": "Modifier l'article",
+      "deleteItem": "Supprimer l'article",
+      "saveChanges": "Enregistrer les modifications",
+      "cancelEditing": "Annuler la modification"
+    },
     "actions": {
       "selectAll": "Tout sélectionner",
       "deselectAll": "Tout désélectionner",
+      "deleteSelected": "Supprimer la selection",
       "save": "Enregistrer",
       "saveChanges": "Enregistrer les modifications",
       "saveImageChanges": "Enregistrer les modifications de l’image",
@@ -30,7 +42,10 @@
       "logout": "Se déconnecter"
     },
     "labels": {
-      "number": "N°"
+      "number": "N°",
+      "unitPrice": "Prix unitaire",
+      "quantity": "Quantité",
+      "total": "Total"
     },
     "placeholders": {
       "example": "ex. ",

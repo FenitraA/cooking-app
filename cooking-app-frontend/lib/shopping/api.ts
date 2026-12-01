@@ -2,6 +2,7 @@
 import { apiFetch } from "../api-client";
 import { BASE_URL } from "../variables";
 import type {
+  DeleteItemToBuyBatchData,
   DeleteItemToBuyData,
   DeleteShoppingData,
   DeleteShoppingItemData,
@@ -76,6 +77,17 @@ export function deleteItemToBuy(
 ): Promise<ItemToBuyBase> {
   return apiFetch<ItemToBuyBase>(
     `${BASE_URL}/proxy/items-to-buy/delete`,
+    {
+      method: "PATCH",
+      json: body,
+    },
+  );
+}
+export function deleteItemToBuyBatch(
+  body: DeleteItemToBuyBatchData,
+): Promise<number> {
+  return apiFetch<number>(
+    `${BASE_URL}/proxy/items-to-buy/delete-batch`,
     {
       method: "PATCH",
       json: body,

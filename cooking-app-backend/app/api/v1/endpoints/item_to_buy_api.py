@@ -76,7 +76,7 @@ async def delete_item_to_buy(
     await FastAPICache.clear(namespace="items_to_buy:list")
     return result
 
-@router.patch("/delete-batch", response_model=ItemToBuyBase)
+@router.patch("/delete-batch")
 @limiter.limit("20/minute")
 # @handle_endpoint_errors()
 async def delete_item_to_buy(

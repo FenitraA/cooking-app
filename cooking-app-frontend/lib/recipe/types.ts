@@ -72,6 +72,7 @@ export type RecipeCreate =
 
 export interface RecipeToItemsToBuyDataApiRequest {
   recipe_id: string;
+  nb_serving: number;
 }
 export type RecipeToItemsToBuyData =
   CamelCasedPropertiesDeep<RecipeToItemsToBuyDataApiRequest>;

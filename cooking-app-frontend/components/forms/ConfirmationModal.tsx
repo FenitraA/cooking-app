@@ -3,11 +3,13 @@
 
 import { Modal, ModalBody } from "flowbite-react";
 import { X } from "lucide-react";
+import { ReactNode } from "react";
 
 type ConfirmationModalProps = {
   open: boolean;
   title: string;
   message: string;
+  children?: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   onCancel: () => void;
@@ -21,6 +23,7 @@ export default function ConfirmationModal({
   open,
   title,
   message,
+  children,
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   onCancel,
@@ -52,6 +55,12 @@ export default function ConfirmationModal({
         </div>
 
         <p className="text-sm text-gray-300 mb-5">{message}</p>
+
+        {children && (
+          <div className="mb-5">
+            {children}
+          </div>
+        )}
 
         <div className="flex flex-row justify-end gap-6">
           <button

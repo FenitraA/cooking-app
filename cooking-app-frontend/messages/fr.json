@@ -198,6 +198,10 @@
     "basicInfos": "Informations générales",
     "typeToSearch": "Saisissez le nom d’une recette",
     "saveToItemsToBuyConfirmationMessage": "Voulez-vous ajouter les ingrédients de cette recette à votre liste de courses ?",
+    "aria":{
+      "increaseServings" : "Augmenter portion",
+      "decreaseServings" : "Diminuer portion"
+    },
     "filters": {
       "name": "Nom",
       "maxMakingTime": "Temps de préparation maximal",
@@ -209,7 +213,8 @@
       "noDescription": "Aucune description disponible",
       "estimatedTime": "Temps estimé (minutes)",
       "parallelCooking": "Cuisson en parallèle",
-      "ingredients": "Ingrédients"
+      "ingredients": "Ingrédients",
+      "nbServing": "Nombre de portions"
     },
     "images": {
       "choose": "Choisir une image",

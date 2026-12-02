@@ -199,6 +199,10 @@
     "basicInfos": "Basic informations",
     "typeToSearch": "Type a recipe name",
     "saveToItemsToBuyConfirmationMessage" : "Do you want to register this recipe's ingredients into the items to buy list?",
+    "aria":{
+      "increaseServings" : "Increase servings",
+      "decreaseServings" : "Decrease servings"
+    },
     "filters": {
       "name": "Name",
       "maxMakingTime": "Max making time",
@@ -210,7 +214,8 @@
       "noDescription": "No description available",
       "estimatedTime": "Estimated Time (minutes)",
       "parallelCooking": "Parallel Cooking",
-      "ingredients": "Ingredients"
+      "ingredients": "Ingredients",
+      "nbServing": "Number of serving"
     },
     "images": {
       "choose": "Choose an image",

@@ -73,8 +73,8 @@ export function fetchRecipeById(recipeId: string): Promise<RecipeRead> {
   );
 }
 
-export function recipeToItemsToBuy(recipeId: string): Promise<ItemToBuyBase[]> {
-  const body: RecipeToItemsToBuyData = { recipeId: recipeId };
+export function recipeToItemsToBuy(recipeId: string,nbServing : number): Promise<ItemToBuyBase[]> {
+  const body: RecipeToItemsToBuyData = { recipeId: recipeId , nbServing : nbServing};
 
   return apiFetch<ItemToBuyBase[]>(
     `${BASE_URL}/proxy/recipes/to-items-to-buy`,

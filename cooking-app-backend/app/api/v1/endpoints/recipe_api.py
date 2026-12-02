@@ -138,7 +138,7 @@ async def get_recipe(
     household_id = current_user["ref_household_id"]
     recipe = await recipe_crud_instance.get_one(db, household_id, data.recipe_id)
     ingredient_item_category = await item_category_crud_instance.get_ingredient_category(db)
-    items_to_buy_data = items_to_buy_from_recipe(household_id,recipe,ingredient_item_category)
+    items_to_buy_data = items_to_buy_from_recipe(household_id,recipe,ingredient_item_category,data.nb_serving)
     results = await item_to_buy_crud_instance.create_batch(db, items_to_buy_data)
 
     await db.commit()

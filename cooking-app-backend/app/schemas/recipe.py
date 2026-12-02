@@ -62,6 +62,7 @@ class RecipeCreate(RecipeData):
 
 class RecipeToItemsToBuyData(BaseModel):
     recipe_id: str
+    nb_serving: int
 
 class RecipeBase(RecipeData):
     id: str

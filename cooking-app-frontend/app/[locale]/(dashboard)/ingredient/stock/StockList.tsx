@@ -11,7 +11,7 @@ import {
 import { IngredientStockRead } from "@/lib/ingredient/types";
 import { formatNumber, formatNumberToCurrency } from "@/lib/utils";
 import { RefreshCcw, X } from "lucide-react";
-import DeleteConfirmModal from "@/components/forms/DeleteConfirmationModal";
+import ConfirmationModal from "@/components/forms/ConfirmationModal";
 
 export default function IngredientStockListPage({
   ingredientId,
@@ -22,6 +22,9 @@ export default function IngredientStockListPage({
   refreshKey: number;
   refreshTrigger?: () => void;
 }) {
+
+  const generalTranslations = useTranslations("General");
+
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
@@ -158,9 +161,13 @@ export default function IngredientStockListPage({
           </div>
         </div>
       </div>
-      
-      <DeleteConfirmModal
+      <ConfirmationModal
         open={openDeleteModal}
+        title={generalTranslations("deleteConfirmationTitle")}
+        message={generalTranslations("deleteConfirmationMessage")}
+        confirmLabel={generalTranslations("actions.delete")}
+        loadingLabel={generalTranslations("deleting")}
+        variant="danger"
         onCancel={() => setOpenDeleteModal(false)}
         onConfirm={handleDeleteStock}
         loading={deleteLoading}

@@ -1,5 +1,5 @@
-
 import { apiFetch } from "../api-client";
+import { ItemToBuyBase } from "../shopping/types";
 import { BASE_URL } from "../variables";
 import type {
   DeleteMealData,
@@ -16,6 +16,7 @@ import type {
   RecipeRead,
   RecipeSearchParams,
   RecipeSearchResult,
+  RecipeToItemsToBuyData,
   RecipeUpdateData,
 } from "./types";
 
@@ -72,35 +73,11 @@ export function fetchRecipeById(recipeId: string): Promise<RecipeRead> {
   );
 }
 
-export function updateRecipe(
-  body: RecipeUpdateData,
-): Promise<RecipeRead> {
-  return apiFetch<RecipeRead>(
-    `${BASE_URL}/proxy/recipes/update`,
-    {
-      method: "PATCH",
-      json: body,
-    },
-  );
-}
+export function recipeToItemsToBuy(recipeId: string): Promise<ItemToBuyBase[]> {
+  const body: RecipeToItemsToBuyData = { recipeId: recipeId };
 
-export function setRecipeImage(
-  body: RecipeImageData,
-): Promise<RecipeRead> {
-  return apiFetch<RecipeRead>(
-    `${BASE_URL}/proxy/recipes/image`,
-    {
-      method: "PATCH",
-      json: body,
-    },
-  );
-}
-
-export function createMeal(
-  body: MealCreate,
-): Promise<MealCreateResponse> {
-  return apiFetch<MealCreateResponse>(
-    `${BASE_URL}/proxy/recipes/meals`,
+  return apiFetch<ItemToBuyBase[]>(
+    `${BASE_URL}/proxy/recipes/to-items-to-buy`,
     {
       method: "POST",
       json: body,
@@ -108,14 +85,32 @@ export function createMeal(
   );
 }
 
+export function updateRecipe(body: RecipeUpdateData): Promise<RecipeRead> {
+  return apiFetch<RecipeRead>(`${BASE_URL}/proxy/recipes/update`, {
+    method: "PATCH",
+    json: body,
+  });
+}
+
+export function setRecipeImage(body: RecipeImageData): Promise<RecipeRead> {
+  return apiFetch<RecipeRead>(`${BASE_URL}/proxy/recipes/image`, {
+    method: "PATCH",
+    json: body,
+  });
+}
+
+export function createMeal(body: MealCreate): Promise<MealCreateResponse> {
+  return apiFetch<MealCreateResponse>(`${BASE_URL}/proxy/recipes/meals`, {
+    method: "POST",
+    json: body,
+  });
+}
+
 export function deleteMeal(body: DeleteMealData): Promise<MealBase> {
-  return apiFetch<MealBase>(
-    `${BASE_URL}/proxy/recipes/meals/delete`,
-    {
-      method: "PATCH",
-      json: body,
-    },
-  );
+  return apiFetch<MealBase>(`${BASE_URL}/proxy/recipes/meals/delete`, {
+    method: "PATCH",
+    json: body,
+  });
 }
 
 export function getMealSetupFromRecipe(

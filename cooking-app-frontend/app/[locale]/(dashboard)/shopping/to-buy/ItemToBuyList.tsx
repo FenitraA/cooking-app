@@ -43,7 +43,7 @@ import {
 } from "@/lib/utils";
 import { fetchIngredientByName } from "@/lib/ingredient/api";
 import Field from "@/components/forms/Field";
-import DeleteConfirmModal from "@/components/forms/DeleteConfirmationModal";
+import ConfirmationModal from "@/components/forms/ConfirmationModal";
 
 type DeleteMode = "single" | "batch";
 
@@ -433,7 +433,7 @@ export default function ItemToBuyListPage({
         )}
 
         {/* Select All Bar */}
-        <div className="relative flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10 text-sm text-gray-300">
+        <div className="relative flex flex-wrap items-center justify-between gap-5 px-3 py-2 bg-white/5 rounded-lg border border-white/10 text-sm text-gray-300">
           <div
             onClick={toggleSelectAll}
             className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer"
@@ -450,7 +450,7 @@ export default function ItemToBuyListPage({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3 flex-1">
             {selectedIds.size > 0 && (
               <>
                 <span className="text-xs text-custom-sand-dune font-medium">
@@ -465,10 +465,10 @@ export default function ItemToBuyListPage({
                   }}
                   className="flex items-center justify-center h-9 px-3 border border-custom-button-red/60 bg-red-500/10 text-custom-button-red font-semibold rounded-lg hover:bg-red-500/20 transition-all disabled:opacity-50 cursor-pointer"
                 >
-                  <Trash2 className="w-4 h-4" />
-                  <span className="ml-1.5 text-xs sm:text-sm">
+                  <Trash2 className="w-5 h-5" />
+                  {/* <span className="ml-1.5 text-xs sm:text-sm">
                     {generalTranslations("actions.deleteSelected")}
-                  </span>
+                  </span> */}
                 </button>
               </>
             )}
@@ -743,15 +743,19 @@ export default function ItemToBuyListPage({
         </div>
       </div>
 
-      <DeleteConfirmModal
+      <ConfirmationModal
+        open={openDeleteModal}
+        title={generalTranslations("deleteConfirmationTitle")}
         message={
           deleteMode === "batch"
-            ? generalTranslations("confirmBatchDeletion", {
+            ? generalTranslations("deleteBatchConfirmationMessage", {
                 count: selectedIds.size,
               })
-            : generalTranslations("confirmDeletion")
+            : generalTranslations("deleteConfirmationMessage")
         }
-        open={openDeleteModal}
+        confirmLabel={generalTranslations("actions.delete")}
+        loadingLabel={generalTranslations("deleting")}
+        variant="danger"
         onCancel={() => setOpenDeleteModal(false)}
         onConfirm={
           deleteMode === "batch" ? handleBatchDelete : handleDeleteItemToBuy

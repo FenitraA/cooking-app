@@ -1,13 +1,15 @@
 "use client";
 
+import ConfirmationModal from "@/components/forms/ConfirmationModal";
 import CustomAccordion from "@/components/forms/CustomAccordion";
 import SafeImage from "@/components/forms/SafeImage";
+import { recipeToItemsToBuy } from "@/lib/recipe/api";
 import { RecipeRead } from "@/lib/recipe/types";
 import { formatNumber, formatNumberToCurrency } from "@/lib/utils";
-import { CookingPot, SquarePen } from "lucide-react";
+import { CookingPot, ShoppingCart, SquarePen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export type RecipeCardProps = {
   data: RecipeRead;
@@ -23,7 +25,20 @@ export default function RecipeCard({
   const router = useRouter();
 
   const translations = useTranslations("Recipe");
+  const generalTranslations = useTranslations("General");
 
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  async function handleConfirm() {
+    setLoading(true);
+    try {
+      await recipeToItemsToBuy(data.recipe.id);
+    } finally {
+      setLoading(false);
+      setShowConfirmModal(false);
+    }
+  }
   return (
     <CustomAccordion
       title={
@@ -70,6 +85,17 @@ export default function RecipeCard({
                   }}
                 >
                   <CookingPot
+                    size={16}
+                    className="cursor-pointer text-gray-300"
+                  />
+                </span>
+                <span
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowConfirmModal(true);
+                  }}
+                >
+                  <ShoppingCart
                     size={16}
                     className="cursor-pointer text-gray-300"
                   />
@@ -126,9 +152,7 @@ export default function RecipeCard({
 
                 <span className="font-medium text-sm">
                   <span className="text-custom-sand-dune">
-                    {formatNumber(
-                      ingredient.recipeIngredientBase.quantity,
-                    )}
+                    {formatNumber(ingredient.recipeIngredientBase.quantity)}
                   </span>{" "}
                   <span className="text-custom-sand-dune">
                     {ingredient.ingredientUnit}
@@ -169,6 +193,15 @@ export default function RecipeCard({
           </div>
         </div>
       </div>
+      <ConfirmationModal
+        open={showConfirmModal}
+        title={generalTranslations("confirmationTitle")}
+        message={translations("saveToItemsToBuyConfirmationMessage")}
+        confirmLabel={generalTranslations("actions.confirm")}
+        onCancel={() => setShowConfirmModal(false)}
+        onConfirm={handleConfirm}
+        loading={loading}
+      />
     </CustomAccordion>
   );
 }

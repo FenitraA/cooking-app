@@ -70,6 +70,12 @@ export interface RecipeCreateApiRequest extends RecipeBaseApiResponse {
 export type RecipeCreate =
   CamelCasedPropertiesDeep<RecipeCreateApiRequest>;
 
+export interface RecipeToItemsToBuyDataApiRequest {
+  recipe_id: string;
+}
+export type RecipeToItemsToBuyData =
+  CamelCasedPropertiesDeep<RecipeToItemsToBuyDataApiRequest>;
+
 export interface RecipeCreateResponseApiResponse {
   recipe: RecipeBaseApiResponse;
   recipe_ingredients: RecipeIngredientApiResponse[];

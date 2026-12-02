@@ -2,7 +2,6 @@
   "General": {
     "filters": "Filtres",
     "appTitle": "Home cooking",
-    "deleteConfirmationTitle": "Confirmer la suppression",
     "searchFilters": "Filtres de recherche",
     "price": "Prix",
     "stock": "Stock",
@@ -12,16 +11,19 @@
     "availableOptions": "Options disponibles",
     "selectedItems": "Options choisies",
     "clearSelection": "Effacer la selection",
-    "confirmDeletion": "Êtes-vous sûr de vouloir supprimer cet élément ?",
-    "confirmBatchDeletion": "Êtes-vous sûr de vouloir supprimer les éléments sélectionnés ?",
+    "confirmationTitle": "Confirmer l'action",
+    "confirmationMessage": "Êtes-vous sûr de vouloir continuer ?",
+    "deleteConfirmationTitle": "Confirmer la suppression",
+    "deleteConfirmationMessage": "Êtes-vous sûr de vouloir supprimer cet élément ?",
+    "deleteBatchConfirmationMessage": "Êtes-vous sûr de vouloir supprimer les éléments sélectionnés ?",
     "add": "Ajouter",
     "unitPiece": "pc",
     "deleting": "Suppression...",
     "sortBy": "Trier par",
     "fullView": "Full view",
-    "appLogo" : "App logo",
+    "appLogo": "App logo",
     "aria": {
-      "clear" : "Effacer",
+      "clear": "Effacer",
       "selectItem": "Sélectionner l'article",
       "deselectItem": "Désélectionner l'article",
       "editItem": "Modifier l'article",
@@ -30,6 +32,7 @@
       "cancelEditing": "Annuler la modification"
     },
     "actions": {
+      "confirm": "Confirmer",
       "delete": "Supprimer",
       "cancel": "Annuler",
       "selectAll": "Tout sélectionner",
@@ -194,6 +197,7 @@
     "description": "Gérez vos recettes.",
     "basicInfos": "Informations générales",
     "typeToSearch": "Saisissez le nom d’une recette",
+    "saveToItemsToBuyConfirmationMessage": "Voulez-vous ajouter les ingrédients de cette recette à votre liste de courses ?",
     "filters": {
       "name": "Nom",
       "maxMakingTime": "Temps de préparation maximal",

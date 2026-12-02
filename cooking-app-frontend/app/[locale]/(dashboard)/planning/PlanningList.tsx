@@ -24,9 +24,9 @@ import {
   Beef,
   X,
 } from "lucide-react";
-import DeleteConfirmModal from "@/components/forms/DeleteConfirmationModal";
 import { Modal, ModalBody } from "flowbite-react";
 import PlanningDetails from "./PlanningDetails";
+import ConfirmationModal from "@/components/forms/ConfirmationModal";
 
 const DAY_COLORS = [
   "bg-red-500/20",
@@ -320,8 +320,13 @@ export default function PlanningList({
           </button>
         </div>
       </div>
-      <DeleteConfirmModal
+      <ConfirmationModal
         open={openDeleteModal}
+        title={generalTranslations("deleteConfirmationTitle")}
+        message={generalTranslations("deleteConfirmationMessage")}
+        confirmLabel={generalTranslations("actions.delete")}
+        loadingLabel={generalTranslations("deleting")}
+        variant="danger"
         onCancel={() => setOpenDeleteModal(false)}
         onConfirm={handleDeletePlanningRecipe}
         loading={deleteLoading}
@@ -406,7 +411,8 @@ export default function PlanningList({
 
                       <p className="font-semibold text-xs text-gray-200 truncate">
                         {formatNumber(item.recipeIngredientBase.quantity)}{" "}
-                        {item.ingredientUnit ?? generalTranslations("unitPiece")}
+                        {item.ingredientUnit ??
+                          generalTranslations("unitPiece")}
                       </p>
                     </div>
                     {/* Total */}

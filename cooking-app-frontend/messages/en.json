@@ -2,7 +2,6 @@
   "General": {
     "filters": "Filters",
     "appTitle": "Home cooking",
-    "deleteConfirmationTitle": "Confirm deletion",
     "searchFilters": "Search filters",
     "price": "Price",
     "stock": "Stock",
@@ -12,15 +11,19 @@
     "availableOptions": "Available options",
     "selectedItems": "Selected items",
     "clearSelection": "Clear selection",
-    "confirmDeletion": "Are you sure you want to delete this item?",
-    "confirmBatchDeletion": "Are you sure you want to delete the selected items?",
+    "confirmationTitle": "Confirm action",
+    "confirmationMessage": "Are you sure you want to proceed?",
+    "deleteConfirmationTitle": "Confirm deletion",
+    "deleteConfirmationMessage": "Are you sure you want to delete this item?",
+    "deleteBatchConfirmationMessage": "Are you sure you want to delete the selected items?",
     "add": "Add",
     "unitPiece": "pc",
     "deleting": "Deleting...",
     "sortBy": "Sort by",
     "fullView": "Full view",
+    "appLogo": "App logo",
     "aria": {
-      "clear" : "Clear",
+      "clear": "Clear",
       "selectItem": "Select item",
       "deselectItem": "Deselect item",
       "editItem": "Edit item",
@@ -29,6 +32,7 @@
       "cancelEditing": "Cancel editing"
     },
     "actions": {
+      "confirm": "Confirm",
       "delete": "Delete",
       "cancel": "Cancel",
       "installApp": "Install app",
@@ -194,6 +198,7 @@
     "description": "Manage your recipes.",
     "basicInfos": "Basic informations",
     "typeToSearch": "Type a recipe name",
+    "saveToItemsToBuyConfirmationMessage" : "Do you want to register this recipe's ingredients into the items to buy list?",
     "filters": {
       "name": "Name",
       "maxMakingTime": "Max making time",

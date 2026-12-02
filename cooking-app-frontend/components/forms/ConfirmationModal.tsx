@@ -1,66 +1,72 @@
+
 "use client";
 
 import { Modal, ModalBody } from "flowbite-react";
 import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
 
-type DeleteModalProps = {
+type ConfirmationModalProps = {
   open: boolean;
-  title?: string;
-  message?: string;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
   onCancel: () => void;
   onConfirm: () => void;
   loading?: boolean;
+  loadingLabel?: string;
+  variant?: "danger" | "primary";
 };
 
-export default function DeleteConfirmModal({
+export default function ConfirmationModal({
   open,
-  message = "Are you sure you want to delete this item? This action cannot be undone.",
+  title,
+  message,
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   onCancel,
   onConfirm,
   loading = false,
-}: DeleteModalProps) {
-
-  const generalTranslations = useTranslations("General");
-
+  loadingLabel = "Loading...",
+  variant = "primary",
+}: ConfirmationModalProps) {
   if (!open) return null;
 
+  const confirmStyle =
+    variant === "danger"
+      ? "bg-custom-button-red hover:bg-custom-button-red/80"
+      : "bg-custom-validation-green hover:bg-custom-validation-green/80";
+
   return (
-    <Modal
-      size="2xl"
-      show={open}
-      onClose={onCancel}
-    >
+    <Modal size="2xl" show={open} onClose={onCancel}>
       <ModalBody className="bg-custom-dark-blue border border-custom-sand-dune">
         <div className="flex text-xl text-custom-sand-dune flex-row justify-between w-full mb-3 pb-3 border-b border-custom-sand-dune">
-          <h2>{generalTranslations("deleteConfirmationTitle")}</h2>
+          <h2>{title}</h2>
+
           <button
             className="flex justify-center items-center cursor-pointer h-6 w-6 border border-custom-sand-dune rounded-full text-custom-sand-dune hover:bg-custom-sand-dune/20"
             onClick={onCancel}
-            aria-label={generalTranslations("actions.select")}
+            aria-label="Close"
           >
             <X size={16} />
           </button>
         </div>
 
-        {/* Message */}
         <p className="text-sm text-gray-300 mb-5">{message}</p>
 
-        {/* Actions */}
         <div className="flex flex-row justify-end gap-6">
           <button
             onClick={onCancel}
             className="h-10 w-36 px-3 py-1.5 rounded-md text-gray-200 text-sm bg-white/20 hover:bg-gray-800 cursor-pointer"
           >
-            {generalTranslations("actions.cancel")}
+            {cancelLabel}
           </button>
 
           <button
             onClick={onConfirm}
             disabled={loading}
-            className="h-10 w-36 px-3 py-1.5 rounded-md text-sm bg-custom-button-red text-white hover:bg-custom-button-red/80 disabled:opacity-50 cursor-pointer"
+            className={`h-10 w-36 px-3 py-1.5 rounded-md text-sm text-white disabled:opacity-50 cursor-pointer ${confirmStyle}`}
           >
-            {loading ? generalTranslations("deleting") : generalTranslations("actions.delete")}
+            {loading ? loadingLabel : confirmLabel}
           </button>
         </div>
       </ModalBody>

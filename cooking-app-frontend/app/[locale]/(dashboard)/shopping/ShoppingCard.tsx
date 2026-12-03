@@ -1,3 +1,4 @@
+
 "use client";
 
 import CustomAccordion from "@/components/forms/CustomAccordion";
@@ -8,16 +9,14 @@ import {
   formatNumberToCurrency,
 } from "@/lib/utils";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 
 export type RecipeCardProps = {
   data: ShoppingRead;
 };
 
 export default function RecipeCard({ data }: RecipeCardProps) {
-  const router = useRouter();
-
   const translations = useTranslations("Shopping");
+  const generalTranslations = useTranslations("General");
 
   return (
     <CustomAccordion
@@ -57,52 +56,52 @@ export default function RecipeCard({ data }: RecipeCardProps) {
               <div
                 key={item.shoppingItem.id}
                 className="
-                  flex
-                  bg-white/10
-                  flex-col
-                  p-3
-                  sm:flex-row
-                  sm:justify-between
-                  gap-2
-                  flex-1
+                  group relative rounded-xl border px-3 py-2.5
+                  transition-all duration-200
+                  border-white/10 bg-white/5
+                  hover:border-l-4 hover:border-l-custom-sand-dune
+                  hover:bg-white/8
                 "
               >
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-2 sm:gap-4 flex-1 w-full">
-                  <span className="font-semibold text-base sm:text-sm mt-0.5 sm:mt-0 wrap-break-word">
-                    {item.shoppingItem.name}
-                  </span>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
 
-                  {/* Math & Actions Container */}
-                  <div className="flex flex-row flex-wrap items-center gap-2 sm:gap-4 font-medium text-sm w-full sm:w-auto">
-                    {/* Price & Quantity Group */}
-                    <div className="flex items-center gap-2">
-                      <span className="text-custom-money-green">
-                        <span>
-                          {formatNumberToCurrency(
-                            item.shoppingItem.unitPrice,
-                          )}
-                        </span>
-                      </span>
-                      <span className="text-custom-sand-dune">x</span>
-                      <span className="text-custom-sand-dune">
-                        <span>
-                          {formatNumber(item.shoppingItem.unitsBought)}
-                        </span>
-                      </span>
+                  {/* Item Name */}
+                  <div className="flex items-center min-w-0 sm:flex-1">
+                    <h3 className="font-semibold text-sm text-gray-100 truncate">
+                      {item.shoppingItem.name}
+                    </h3>
+                  </div>
+
+                  {/* Price, Quantity & Total */}
+                  <div className="grid grid-cols-3 gap-2 sm:gap-5 sm:w-auto sm:flex sm:items-center">
+
+                    {/* Unit Price */}
+                    <div className="min-w-0">
+                      <p className="font-semibold text-xs text-custom-money-green truncate">
+                        {formatNumberToCurrency(
+                          item.shoppingItem.unitPrice
+                        )}
+                      </p>
                     </div>
 
-                    {/* Total & Action Buttons Group */}
-                    <div className="flex items-center justify-between flex-1 sm:flex-initial gap-4">
-                      <span className="text-custom-money-green font-semibold flex items-center gap-1.5">
-                        <span>=</span>
-                        <span>
-                          {formatNumberToCurrency(
-                            Number(item.shoppingItem.unitsBought) *
-                              Number(item.shoppingItem.unitPrice),
-                          )}
-                        </span>
-                      </span>
+                    {/* Quantity */}
+                    <div className="min-w-0 sm:w-28">
+                      <p className="font-semibold text-xs text-gray-200 truncate">
+                        {formatNumber(item.shoppingItem.unitsBought)}{" "}
+                        {item.ingredientUnit ?? generalTranslations("unitPiece")}
+                      </p>
                     </div>
+
+                    {/* Total */}
+                    <div className="min-w-0 sm:w-32">
+                      <p className="font-bold text-sm text-custom-money-green truncate">
+                        {formatNumberToCurrency(
+                          Number(item.shoppingItem.unitsBought) *
+                            Number(item.shoppingItem.unitPrice)
+                        )}
+                      </p>
+                    </div>
+
                   </div>
                 </div>
               </div>

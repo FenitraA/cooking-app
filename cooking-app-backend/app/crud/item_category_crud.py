@@ -19,8 +19,6 @@ class ItemCategoryCRUD:
             self,
             db: AsyncSession,
             name: str | None = None,
-            offset: int = 0,
-            limit: int = 10,
     ) -> list[ItemCategory]:
         query = select(ItemCategory).where(ItemCategory.state > 0)
 
@@ -41,8 +39,6 @@ class ItemCategoryCRUD:
             )
         else:
             query = query.order_by(ItemCategory.name.asc())
-
-        query = query.offset(offset).limit(limit)
 
         # Execute
         result = await db.execute(query)

@@ -46,6 +46,8 @@ export default function GeneralAutocomplete<T>({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const [openUpward, setOpenUpward] = useState(false);
+
   const boxRef = useRef<HTMLDivElement | null>(null);
   const clearedForSelectionRef = useRef(false);
 
@@ -54,6 +56,18 @@ export default function GeneralAutocomplete<T>({
   // Track mount status to avoid state updates after unmount
   const mountedRef = useRef(true);
 
+  const handleOpen = () => {
+    if (boxRef.current) {
+      const rect = boxRef.current.getBoundingClientRect();
+
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+
+      setOpenUpward(spaceBelow < 300 && spaceAbove > spaceBelow);
+    }
+
+    setOpen(true);
+  };
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -176,7 +190,7 @@ export default function GeneralAutocomplete<T>({
             value={query}
             onChange={(e) => handleChange(e.target.value)}
             onFocus={() => {
-              setOpen(true);
+              handleOpen();
 
               if (options.length === 0) {
                 void loadOptions("");
@@ -216,8 +230,12 @@ export default function GeneralAutocomplete<T>({
       {/* Dropdown */}
       {open && (
         <div
-          className="absolute z-20 mt-2 w-full overflow-hidden
-        rounded-xl border border-white/15 bg-gray-800 shadow-xl"
+          className={[
+            "absolute z-20 w-full overflow-hidden",
+            "rounded-xl border border-white/15",
+            "bg-gray-800 shadow-xl",
+            openUpward ? "bottom-full mb-2" : "top-full mt-2",
+          ].join(" ")}
         >
           <div className="px-3 py-2 border-b border-white/10">
             <span

@@ -8,11 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1.cache_utils import household_aware_key_builder
 from app.core.config import settings
 from app.core.security import limiter, require_roles
+from app.crud.item_category_crud import item_category_crud_instance
+from app.crud.item_to_buy_crud import item_to_buy_crud_instance
 from app.crud.meal_crud import meal_crud_instance
 from app.crud.recipe_crud import recipe_crud_instance
 from app.db.database import get_db
-from app.crud.item_category_crud import item_category_crud_instance
-from app.crud.item_to_buy_crud import item_to_buy_crud_instance
 from app.schemas.item_to_buy import ItemToBuyBase
 from app.schemas.meal import (
     DeleteMealData,
@@ -29,7 +29,8 @@ from app.schemas.recipe import (
     RecipeImageData,
     RecipeRead,
     RecipeSearchResult,
-    RecipeUpdateData, RecipeToItemsToBuyData,
+    RecipeToItemsToBuyData,
+    RecipeUpdateData,
 )
 from app.services.shopping_service import items_to_buy_from_recipe
 
@@ -123,13 +124,14 @@ async def get_recipe(
     household_id = current_user["ref_household_id"]
     return await recipe_crud_instance.get_one(db, household_id, recipe_id)
 
+
 @router.post("/to-items-to-buy", response_model=list[ItemToBuyBase])
 @limiter.limit("30/minute")
 @cache(
     expire=60 * 15, namespace="recipes:detail", key_builder=household_aware_key_builder
 )
 # @handle_endpoint_errors()
-async def get_recipe(
+async def recipe_to_item_to_buy(
     request: Request,
     data: RecipeToItemsToBuyData,
     db: AsyncSession = Depends(get_db),
@@ -137,8 +139,12 @@ async def get_recipe(
 ):
     household_id = current_user["ref_household_id"]
     recipe = await recipe_crud_instance.get_one(db, household_id, data.recipe_id)
-    ingredient_item_category = await item_category_crud_instance.get_ingredient_category(db)
-    items_to_buy_data = items_to_buy_from_recipe(household_id,recipe,ingredient_item_category,data.nb_serving)
+    ingredient_item_category = (
+        await item_category_crud_instance.get_ingredient_category(db)
+    )
+    items_to_buy_data = items_to_buy_from_recipe(
+        household_id, recipe, ingredient_item_category, data.nb_serving
+    )
     results = await item_to_buy_crud_instance.create_batch(db, items_to_buy_data)
 
     await db.commit()

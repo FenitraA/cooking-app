@@ -32,9 +32,9 @@ router = APIRouter(tags=["Auth"])
 @limiter.limit("5/minute")
 # @handle_endpoint_errors()
 async def login(
-        request: Request,
-        data: AppUserLogin,
-        db: AsyncSession = Depends(get_db),
+    request: Request,
+    data: AppUserLogin,
+    db: AsyncSession = Depends(get_db),
 ):
     now = datetime.now(UTC)
 
@@ -96,8 +96,8 @@ async def login(
 @limiter.limit("5/minute")
 # @handle_endpoint_errors()
 async def refresh_token(
-        request: Request,
-        db: AsyncSession = Depends(get_db),
+    request: Request,
+    db: AsyncSession = Depends(get_db),
 ):
     refresh_token_value = request.cookies.get("refresh_token")
     if not refresh_token_value:
@@ -179,8 +179,8 @@ async def refresh_token(
 @limiter.limit("5/minute")
 # @handle_endpoint_errors()
 async def logout(
-        request: Request,
-        db: AsyncSession = Depends(get_db),
+    request: Request,
+    db: AsyncSession = Depends(get_db),
 ):
     response = JSONResponse({"message": "Logged out"})
 
@@ -196,9 +196,9 @@ async def logout(
 
         await db.commit()
     except (
-            RefreshTokenNotFound,
-            RefreshTokenInvalid,
-            RefreshTokenRevoked,
+        RefreshTokenNotFound,
+        RefreshTokenInvalid,
+        RefreshTokenRevoked,
     ):
         await db.rollback()
     return response
@@ -208,9 +208,9 @@ async def logout(
 @limiter.limit("5/minute")
 # @handle_endpoint_errors()
 async def logout_all(
-        request: Request,
-        db: AsyncSession = Depends(get_db),
-        current_user=Depends(get_current_user),
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(get_current_user),
 ):
     await refresh_token_crud_instance.revoke_all_for_user(
         db,
@@ -226,9 +226,9 @@ async def logout_all(
 @limiter.limit("50/minute")
 # @handle_endpoint_errors()
 async def me(
-        request: Request,
-        db: AsyncSession = Depends(get_db),
-        current_user=Depends(get_current_user),
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(get_current_user),
 ):
     full_user = await app_user_crud_instance.get_user_by_id(db, id=current_user["id"])
     return {"id": full_user.id, "username": full_user.username}

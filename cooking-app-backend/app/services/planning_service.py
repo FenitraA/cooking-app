@@ -76,7 +76,9 @@ def get_total_ingredients_to_buy(
                 if ingredient_id not in ingredients:
                     aggregated = deepcopy(ingredient)
                     aggregated.recipe_ingredient_base.quantity = total_quantity
-                    aggregated.estimated_cost_per_unit = ingredient.estimated_cost_per_unit
+                    aggregated.estimated_cost_per_unit = (
+                        ingredient.estimated_cost_per_unit
+                    )
                     ingredients[ingredient_id] = aggregated
                 else:
                     ingredients[

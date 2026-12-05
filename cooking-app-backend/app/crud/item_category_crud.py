@@ -16,9 +16,9 @@ class ItemCategoryCRUD:
         return item_category
 
     async def select_search(
-            self,
-            db: AsyncSession,
-            name: str | None = None,
+        self,
+        db: AsyncSession,
+        name: str | None = None,
     ) -> list[ItemCategory]:
         query = select(ItemCategory).where(ItemCategory.state > 0)
 
@@ -29,13 +29,9 @@ class ItemCategoryCRUD:
                 name,
             )
 
-            query = (
-                query
-                .where(search_filter)
-                .order_by(
-                    ranking.desc(),
-                    ItemCategory.name.asc(),
-                )
+            query = query.where(search_filter).order_by(
+                ranking.desc(),
+                ItemCategory.name.asc(),
             )
         else:
             query = query.order_by(ItemCategory.name.asc())

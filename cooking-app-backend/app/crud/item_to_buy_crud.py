@@ -28,12 +28,9 @@ class ItemToBuyCRUD:
         return item_to_buy
 
     async def create_batch(
-            self, db: AsyncSession, data: list[ItemToBuyData]
+        self, db: AsyncSession, data: list[ItemToBuyData]
     ) -> list[ItemToBuy]:
-        items_to_buy = [
-            ItemToBuy(**item.model_dump())
-            for item in data
-        ]
+        items_to_buy = [ItemToBuy(**item.model_dump()) for item in data]
 
         db.add_all(items_to_buy)
 
@@ -92,7 +89,7 @@ class ItemToBuyCRUD:
         return item_to_buy
 
     async def soft_delete_batch(
-            self, db: AsyncSession, household_id: str, item_to_buy_ids: list[str]
+        self, db: AsyncSession, household_id: str, item_to_buy_ids: list[str]
     ) -> int:
         if not item_to_buy_ids:
             return 0

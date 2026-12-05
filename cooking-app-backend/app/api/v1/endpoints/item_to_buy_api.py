@@ -9,12 +9,13 @@ from app.core.security import limiter, require_roles
 from app.crud.item_to_buy_crud import item_to_buy_crud_instance
 from app.db.database import get_db
 from app.schemas.item_to_buy import (
+    DeleteBatchItemToBuyData,
     DeleteItemToBuyData,
     ItemToBuyBase,
     ItemToBuyData,
     ItemToBuyRead,
     ItemToBuySearchResult,
-    ItemToBuyUpdateData, DeleteBatchItemToBuyData,
+    ItemToBuyUpdateData,
 )
 
 router = APIRouter(tags=["ItemsToBuy"])
@@ -76,10 +77,11 @@ async def delete_item_to_buy(
     await FastAPICache.clear(namespace="items_to_buy:list")
     return result
 
+
 @router.patch("/delete-batch")
 @limiter.limit("20/minute")
 # @handle_endpoint_errors()
-async def delete_item_to_buy(
+async def delete_item_to_buy_batch(
     request: Request,
     delete_data: DeleteBatchItemToBuyData,
     db: AsyncSession = Depends(get_db),

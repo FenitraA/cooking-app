@@ -1,4 +1,3 @@
-
 from sqlalchemy import ColumnElement, and_, case, func, literal, or_
 
 
@@ -48,12 +47,7 @@ def smart_search(
     # Search each word independently, regardless of order.
     words = search.split()
 
-    word_matches = and_(
-        *[
-            normalized_column.ilike(f"%{word}%")
-            for word in words
-        ]
-    )
+    word_matches = and_(*[normalized_column.ilike(f"%{word}%") for word in words])
 
     # Fuzzy matching.
     similarity = func.similarity(

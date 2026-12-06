@@ -5,6 +5,7 @@ import { useState } from "react";
 import {
   Beef,
   CalendarDays,
+  ChartNoAxesCombined,
   CookingPot,
   Expand,
   Minimize,
@@ -32,6 +33,7 @@ export default function Sidebar({
     { href: "/planning", label: t("planning"), icon: CalendarDays },
     { href: "/shopping", label: t("shopping"), icon: ShoppingCart },
     { href: "/shopping/to-buy", label: t("itemToBuy"), icon:  PackagePlus},
+    { href: "/stats", label: t("stats"), icon:  ChartNoAxesCombined},
   ];
 
   const pathname = usePathname();

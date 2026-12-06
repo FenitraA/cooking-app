@@ -76,7 +76,8 @@
     "planning": "Planning",
     "shopping": "Shopping",
     "shoppingItem": "Shopping items",
-    "itemToBuy": "Items to buy"
+    "itemToBuy": "Items to buy",
+    "stats": "Statistics"
   },
   "User": {
     "welcomeBackTitle": "Welcome Back",

@@ -75,7 +75,8 @@
     "planning": "Planification",
     "shopping": "Achats",
     "shoppingItem": "Articles achetés",
-    "itemToBuy": "Articles à acheter"
+    "itemToBuy": "Articles à acheter",
+    "stats": "Statistics"
   },
   "User": {
     "welcomeBackTitle": "Bon retour",

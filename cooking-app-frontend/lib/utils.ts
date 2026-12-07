@@ -1,6 +1,10 @@
 import imageCompression from "browser-image-compression";
 import { UnauthorizedError } from "./errors";
-import { CloudinaryUploadResult, PaginationVariables } from "./types";
+import {
+  CloudinaryUploadResult,
+  DatePreset,
+  PaginationVariables,
+} from "./types";
 import { BASE_URL } from "./variables";
 import {
   IngredientBase,
@@ -255,3 +259,127 @@ export function getWeekRange(date: Date) {
 
   return { start, end };
 }
+
+export function getDateRange(preset: DatePreset) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const startOfWeek = new Date(today);
+  const day = today.getDay();
+
+  startOfWeek.setDate(today.getDate() - (day === 0 ? 6 : day - 1));
+
+  const endOfWeek = new Date(startOfWeek);
+  endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+  switch (preset) {
+    case "thisWeek":
+      return {
+        start: startOfWeek,
+        end: endOfWeek,
+      };
+
+    case "lastWeek": {
+      const start = new Date(startOfWeek);
+      start.setDate(start.getDate() - 7);
+
+      const end = new Date(start);
+      end.setDate(end.getDate() + 6);
+
+      return { start, end };
+    }
+    case "last7Days": {
+      const start = new Date(today);
+      start.setDate(start.getDate() - 6);
+      return { start, end: today };
+    }
+
+    case "last30Days": {
+      const start = new Date(today);
+      start.setDate(start.getDate() - 29);
+      return { start, end: today };
+    }
+    case "thisMonth":
+      return {
+        start: new Date(today.getFullYear(), today.getMonth(), 1),
+        end: new Date(today.getFullYear(), today.getMonth() + 1, 0),
+      };
+
+    case "lastMonth":
+      return {
+        start: new Date(today.getFullYear(), today.getMonth() - 1, 1),
+        end: new Date(today.getFullYear(), today.getMonth(), 0),
+      };
+
+    case "lastThreeMonths": {
+      const start = new Date(today);
+      start.setMonth(start.getMonth() - 3);
+
+      return {
+        start,
+        end: today,
+      };
+    }
+
+    case "lastSixMonths": {
+      const start = new Date(today);
+      start.setMonth(start.getMonth() - 6);
+      return { start, end: today };
+    }
+
+    case "thisYear":
+      return {
+        start: new Date(today.getFullYear(), 0, 1),
+        end: today,
+      };
+
+    case "lastYear":
+      return {
+        start: new Date(today.getFullYear() - 1, 0, 1),
+        end: new Date(today.getFullYear() - 1, 11, 31),
+      };
+
+    default: {
+      if (preset.startsWith("month-")) {
+        const [, year, month] = preset.split("-").map(Number);
+
+        return {
+          start: new Date(year, month - 1, 1),
+          end: new Date(year, month, 0),
+        };
+      }
+
+      return { start: today, end: today };
+    }
+  }
+}
+
+export function getMonday() {
+  const today = new Date();
+  const day = today.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+
+  const monday = new Date(today);
+  monday.setDate(today.getDate() + diff);
+
+  return monday;
+}
+export function getMonthOptions(){
+  const today = new Date();
+
+  return Array.from({ length: 12 }, (_, index) => {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth() - index,
+      1,
+    );
+
+    return {
+      value: `month-${date.getFullYear()}-${date.getMonth() + 1}`,
+      label: date.toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      }),
+    };
+  });
+};

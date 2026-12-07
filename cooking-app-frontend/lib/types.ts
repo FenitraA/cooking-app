@@ -22,3 +22,17 @@ export interface CloudinaryUploadResultApiResponse {
 export type CloudinaryUploadResult =
   CamelCasedPropertiesDeep<CloudinaryUploadResultApiResponse>;
 
+
+export type DatePreset =
+  | "thisWeek"
+  | "lastWeek"
+  | "last7Days"
+  | "last30Days"
+  | "thisMonth"
+  | "lastMonth"
+  | "lastThreeMonths"
+  | "lastSixMonths"
+  | "thisYear"
+  | "lastYear"
+  | `month-${number}-${number}`
+  | "custom";

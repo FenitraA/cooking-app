@@ -358,5 +358,8 @@
     "filters": {
       "name": "Item name"
     }
+  },
+  "Stats": {
+    "ingredientExpense": "Ingredient expenses"
   }
 }

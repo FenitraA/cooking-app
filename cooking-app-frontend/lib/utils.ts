@@ -364,15 +364,11 @@ export function getMonday() {
 
   return monday;
 }
-export function getMonthOptions(){
+export function getMonthOptions() {
   const today = new Date();
 
   return Array.from({ length: 12 }, (_, index) => {
-    const date = new Date(
-      today.getFullYear(),
-      today.getMonth() - index,
-      1,
-    );
+    const date = new Date(today.getFullYear(), today.getMonth() - index, 1);
 
     return {
       value: `month-${date.getFullYear()}-${date.getMonth() + 1}`,
@@ -382,4 +378,4 @@ export function getMonthOptions(){
       }),
     };
   });
-};
+}

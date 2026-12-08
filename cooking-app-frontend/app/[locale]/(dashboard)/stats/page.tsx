@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import IngredientExpenseChart from "./IngredientExpensesChart";
 
 export default function StatsPage() {
-  const t = useTranslations("Shopping");
+  const t = useTranslations("Stats");
   const [activeTab, setActiveTab] = useState<"IngredientExpense">(
     "IngredientExpense",
   );
@@ -22,7 +22,7 @@ export default function StatsPage() {
               : "text-gray-400 hover:text-white"
           }`}
         >
-          {t("tabs.shoppingHistory")}
+          {t("ingredientExpense")}
         </button>
       </div>
 

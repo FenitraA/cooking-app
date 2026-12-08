@@ -357,5 +357,8 @@
     "filters": {
       "name": "Nom de l’article"
     }
+  },
+  "Stats": {
+    "ingredientExpense": "Depenses par ingredient"
   }
 }

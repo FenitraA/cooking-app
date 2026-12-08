@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -7,8 +8,14 @@ import { SquareX, RotateCw } from "lucide-react";
 
 import { UnauthorizedError } from "@/lib/errors";
 
+type StaticOption = {
+  value: string;
+  label: string;
+  group?: string;
+};
+
 type Props<T> = {
-  translationsKey: string; // for the label and placeholder
+  translationsKey: string;
   showShadow?: boolean;
 
   label?: string;
@@ -22,6 +29,11 @@ type Props<T> = {
 
   placeholder?: string;
   className?: string;
+
+  // New: static select options
+  staticOptions?: StaticOption[];
+  selectedStaticValue?: string;
+  onStaticSelect?: (value: string) => void;
 };
 
 export default function GeneralSelect<T>({
@@ -35,6 +47,10 @@ export default function GeneralSelect<T>({
   getName,
   fetchOptions,
   className,
+
+  staticOptions,
+  selectedStaticValue,
+  onStaticSelect,
 }: Props<T>) {
   const router = useRouter();
   const translation = useTranslations(translationsKey);
@@ -47,14 +63,62 @@ export default function GeneralSelect<T>({
 
   const boxRef = useRef<HTMLDivElement | null>(null);
   const clearedForSelectionRef = useRef(false);
-
-  // AbortController for the latest in-flight request
   const abortRef = useRef<AbortController | null>(null);
-  // Track mount status to avoid state updates after unmount
   const mountedRef = useRef(true);
+
+  // Static select mode
+  if (staticOptions) {
+    const groups = Array.from(
+      new Set(staticOptions.map((option) => option.group).filter(Boolean))
+    );
+
+    return (
+      <div className={className}>
+        {label && (
+          <label className="text-xs font-medium text-gray-300">
+            {label}
+          </label>
+        )}
+
+        <select
+          value={selectedStaticValue ?? ""}
+          onChange={(e) => onStaticSelect?.(e.target.value)}
+          className={[
+            "w-full rounded-lg border border-white/10",
+            "bg-[#202b38] px-4 py-2.5",
+            "text-sm text-gray-200 outline-none transition",
+            "focus:border-custom-sand-dune/50",
+            "focus:ring-1 focus:ring-custom-sand-dune/30",
+            showShadow ? "shadow-hard-br" : "",
+          ].join(" ")}
+        >
+          {groups.map((group) => (
+            <optgroup key={group} label={group}>
+              {staticOptions
+                .filter((option) => option.group === group)
+                .map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+
+          {staticOptions
+            .filter((option) => !option.group)
+            .map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+        </select>
+      </div>
+    );
+  }
 
   useEffect(() => {
     mountedRef.current = true;
+
     return () => {
       mountedRef.current = false;
       abortRef.current?.abort();
@@ -66,33 +130,33 @@ export default function GeneralSelect<T>({
     clearedForSelectionRef.current = false;
   }, [value, getName]);
 
-  // Close dropdown on outside click
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
       if (!boxRef.current) return;
       if (!boxRef.current.contains(e.target as Node)) setOpen(false);
     }
+
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
   async function loadOptions(id: string) {
-    // cancel previous request
     abortRef.current?.abort();
+
     const controller = new AbortController();
     abortRef.current = controller;
 
     setLoading(true);
+
     try {
       const items = await fetchOptions(id, controller.signal);
-      // If this request was aborted or component unmounted, ignore
+
       if (controller.signal.aborted || !mountedRef.current) return;
 
       setOptions(items);
     } catch (e: unknown) {
       if (!mountedRef.current) return;
 
-      // Ignore abort errors (normal during typing)
       if (e instanceof DOMException && e.name === "AbortError") return;
 
       if (e instanceof UnauthorizedError) {
@@ -102,12 +166,12 @@ export default function GeneralSelect<T>({
 
       setOptions([]);
     } finally {
-      if (!mountedRef.current) return;
-      if (!controller.signal.aborted) setLoading(false);
+      if (mountedRef.current && !controller.signal.aborted) {
+        setLoading(false);
+      }
     }
   }
 
-  // Fetch when user types (debounced)
   useEffect(() => {
     const q = query.trim();
 
@@ -131,7 +195,7 @@ export default function GeneralSelect<T>({
     if (!value) return;
 
     const typed = v.trim();
-    const selected = value ? getName(value).trim() : "";
+    const selected = getName(value).trim();
 
     if (!clearedForSelectionRef.current && typed !== selected) {
       clearedForSelectionRef.current = true;
@@ -142,7 +206,9 @@ export default function GeneralSelect<T>({
   return (
     <div ref={boxRef} className={["relative", className].join(" ")}>
       {label && (
-        <label className="text-xs font-medium text-gray-300">{label}</label>
+        <label className="text-xs font-medium text-gray-300">
+          {label}
+        </label>
       )}
 
       <div className="relative">
@@ -158,15 +224,13 @@ export default function GeneralSelect<T>({
           onChange={(e) => handleChange(e.target.value)}
           onFocus={() => {
             setOpen(true);
-            if (options.length === 0) {
-              void loadOptions(""); // default results
-            }
+            if (options.length === 0) void loadOptions("");
           }}
           placeholder={translation("typeToSearch")}
         />
 
         {open && (
-          <div className="absolute z-20 mt-2 w-full rounded-lg bg-gray-800 shadow-sm overflow-hidden">
+          <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-lg bg-gray-800 shadow-sm">
             <div className="max-h-60 overflow-auto">
               {!loading && options.length === 0 ? (
                 <div className="px-3 py-3 text-sm text-gray-500">
@@ -183,7 +247,7 @@ export default function GeneralSelect<T>({
                       setOpen(false);
                       setQuery(getName(item));
                     }}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-gray-700 cursor-pointer border border-white/10"
+                    className="w-full cursor-pointer border border-white/10 px-3 py-2 text-left text-sm hover:bg-gray-700"
                   >
                     <div className="font-medium text-gray-300">
                       {getName(item)}
@@ -213,7 +277,7 @@ export default function GeneralSelect<T>({
         )}
 
         {loading && (
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer">
+          <div className="absolute right-2 top-1/2 -translate-y-1/2">
             <RotateCw className="animate-spin text-white" size={18} />
           </div>
         )}

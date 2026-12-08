@@ -7,3 +7,6 @@ export const LOCALES = [
   { value: "en", label: "English" },
   { value: "fr", label: "Français" },
 ] as const;
+
+export const DAY_MS = 1000 * 60 * 60 * 24;
+export const TOP_LIMIT = 10;

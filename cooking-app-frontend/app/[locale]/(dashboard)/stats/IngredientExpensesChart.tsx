@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -13,17 +13,13 @@ import {
   LabelList,
 } from "recharts";
 
-import {
-  formatDate,
-  formatNumberToCurrency,
-  getDateRange,
-  getMonthOptions,
-} from "@/lib/utils";
+import { formatDate, formatNumberToCurrency, getDateRange } from "@/lib/utils";
 import { fetchIngredientExpense } from "@/lib/stats/api";
 import { IngredientExpenseStatistics } from "@/lib/stats/types";
 import { DatePreset } from "@/lib/types";
-
-const DAY_MS = 1000 * 60 * 60 * 24;
+import ChartComparisonControls from "@/components/forms/ChartComparisonControl";
+import ChartDateFilterBox from "@/components/forms/ChartDateFilterBox";
+import { DAY_MS, TOP_LIMIT as STATS_TOP_LIMIT } from "@/lib/variables";
 
 function getPreviousPeriodRange(start: Date, end: Date) {
   const diffDays = Math.max(
@@ -70,7 +66,9 @@ export default function IngredientExpenseChart() {
   const [comparisonEndDate, setComparisonEndDate] = useState<Date>(
     () => initialPrev.end,
   );
-  const monthOptions = getMonthOptions();
+
+  const [showAll, setShowAll] = useState(false);
+
   const [statistics, setStatistics] =
     useState<IngredientExpenseStatistics | null>(null);
   const [comparisonStatistics, setComparisonStatistics] =
@@ -97,14 +95,27 @@ export default function IngredientExpenseChart() {
     }
   };
 
-  const handleToggleComparison = () => {
-    setComparisonEnabled((prev) => {
-      const next = !prev;
-      if (next && !comparisonTouched) {
-        syncComparisonToPrevious(startDate, endDate);
-      }
-      return next;
-    });
+  const handleStartDateChange = (nextStart: Date) => {
+    setStartDate(nextStart);
+    setDatePreset("custom");
+    if (!comparisonTouched) {
+      syncComparisonToPrevious(nextStart, endDate);
+    }
+  };
+
+  const handleEndDateChange = (nextEnd: Date) => {
+    setEndDate(nextEnd);
+    setDatePreset("custom");
+    if (!comparisonTouched) {
+      syncComparisonToPrevious(startDate, nextEnd);
+    }
+  };
+
+  const handleCreateComparison = () => {
+    setComparisonStartDate(new Date(startDate));
+    setComparisonEndDate(new Date(endDate));
+    setComparisonTouched(true);
+    setComparisonEnabled(true);
   };
 
   useEffect(() => {
@@ -159,7 +170,7 @@ export default function IngredientExpenseChart() {
     [totalCurrent, totalComparison],
   );
 
-  const chartData = useMemo(() => {
+  const allChartData = useMemo(() => {
     const primaryData = statistics?.data ?? [];
     const secondaryData = comparisonStatistics?.data ?? [];
 
@@ -199,201 +210,61 @@ export default function IngredientExpenseChart() {
     );
   }, [statistics, comparisonStatistics]);
 
+  const hasMoreThanTopLimit = allChartData.length > STATS_TOP_LIMIT;
+  const chartData = useMemo(
+    () =>
+      hasMoreThanTopLimit && !showAll
+        ? allChartData.slice(0, STATS_TOP_LIMIT)
+        : allChartData,
+    [allChartData, hasMoreThanTopLimit, showAll],
+  );
+
   return (
     <section
       aria-label="Ingredient expenses"
       className="rounded-xl border bg-white/10 p-6 shadow-hard-br"
     >
-      <header className="relative mx-1 flex flex-col items-center justify-center rounded-xl border border-custom-sand-dune/30 bg-custom-sand-dune/5 px-6 py-3 shadow-sm">
+      <header className="mx-1 mb-6 flex flex-col items-center justify-center rounded-xl border border-custom-sand-dune/30 bg-custom-sand-dune/5 px-6 py-3 shadow-sm">
         <h2 className="text-lg font-semibold tracking-tight text-custom-sand-dune">
           Ingredient expenses
         </h2>
-        <p className="text-xs text-gray-400">
-          {formatDate(startDate)} – {formatDate(endDate)}
-        </p>
       </header>
 
-      {/* Date selection */}
-      <div className="my-4 space-y-3">
-        {/* Date presets */}
-        <div className="my-4 flex justify-center">
-          <select
-            value={datePreset}
-            onChange={(e) => handlePresetChange(e.target.value as DatePreset)}
-            className="
-      w-full max-w-xs rounded-lg
-      border border-white/10
-      bg-[#202b38] px-4 py-2.5
-      text-sm text-gray-200
-      outline-none transition
-      focus:border-custom-sand-dune/50
-      focus:ring-1 focus:ring-custom-sand-dune/30
-    "
-          >
-            <optgroup label="Relative periods">
-              <option value="thisWeek">This week</option>
-              <option value="lastWeek">Last week</option>
-              <option value="last7Days">Last 7 days</option>
-              <option value="last30Days">Last 30 days</option>
-              <option value="lastThreeMonths">Last 3 months</option>
-              <option value="lastSixMonths">Last 6 months</option>
-            </optgroup>
+      {/* Controls side-by-side on medium+ screens, stacked on mobile */}
+      <div className="mb-6 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
+        <ChartDateFilterBox
+          startDate={startDate}
+          endDate={endDate}
+          datePreset={datePreset}
+          onPresetChange={handlePresetChange}
+          onStartDateChange={handleStartDateChange}
+          onEndDateChange={handleEndDateChange}
+          startInputId="ingredient-start-date"
+          endInputId="ingredient-end-date"
+        />
 
-            <optgroup label="Calendar periods">
-              <option value="thisMonth">This month</option>
-              <option value="lastMonth">Last month</option>
-              <option value="thisYear">This year</option>
-              <option value="lastYear">Last year</option>
-            </optgroup>
-
-            <optgroup label="Specific month">
-              {monthOptions.map((month) => (
-                <option key={month.value} value={month.value}>
-                  {month.label}
-                </option>
-              ))}
-            </optgroup>
-
-            <option value="custom">Custom interval</option>
-          </select>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-gray-300">
-          <label className="sr-only" htmlFor="start-date-input">
-            Start date
-          </label>
-          <input
-            id="start-date-input"
-            type="date"
-            value={formatDate(startDate)}
-            max={formatDate(endDate)}
-            onChange={(e) => {
-              if (!e.target.value) return;
-              const nextStart = new Date(`${e.target.value}T00:00:00`);
-              setStartDate(nextStart);
-              setDatePreset("custom");
-              if (!comparisonTouched) {
-                syncComparisonToPrevious(nextStart, endDate);
-              }
-            }}
-            className="min-w-0 rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-gray-300 outline-none transition focus:border-custom-sand-dune/50 focus:ring-1 focus:ring-custom-sand-dune/30"
-          />
-
-          <ArrowRight
-            size={16}
-            aria-hidden="true"
-            className="shrink-0 text-custom-sand-dune"
-          />
-
-          <label className="sr-only" htmlFor="end-date-input">
-            End date
-          </label>
-          <input
-            id="end-date-input"
-            type="date"
-            value={formatDate(endDate)}
-            min={formatDate(startDate)}
-            onChange={(e) => {
-              if (!e.target.value) return;
-              const nextEnd = new Date(`${e.target.value}T00:00:00`);
-              setEndDate(nextEnd);
-              setDatePreset("custom");
-              if (!comparisonTouched) {
-                syncComparisonToPrevious(startDate, nextEnd);
-              }
-            }}
-            className="min-w-0 rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-gray-300 outline-none transition focus:border-custom-sand-dune/50 focus:ring-1 focus:ring-custom-sand-dune/30"
-          />
-        </div>
+        <ChartComparisonControls
+          enabled={comparisonEnabled}
+          comparisonStartDate={comparisonStartDate}
+          comparisonEndDate={comparisonEndDate}
+          onCreateComparison={handleCreateComparison}
+          onDisableComparison={() => setComparisonEnabled(false)}
+          onMatchPreviousLength={() => {
+            setComparisonTouched(false);
+            syncComparisonToPrevious(startDate, endDate);
+          }}
+          onComparisonStartDateChange={(nextStart) => {
+            setComparisonTouched(true);
+            setComparisonStartDate(nextStart);
+          }}
+          onComparisonEndDateChange={(nextEnd) => {
+            setComparisonTouched(true);
+            setComparisonEndDate(nextEnd);
+          }}
+          startInputId="ingredient-comparison-start-date"
+          endInputId="ingredient-comparison-end-date"
+        />
       </div>
-
-      {/* Comparison toggle */}
-      <div className="my-4 flex justify-center">
-        <button
-          type="button"
-          aria-pressed={comparisonEnabled}
-          onClick={handleToggleComparison}
-          className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-all duration-200 ${
-            comparisonEnabled
-              ? "border-custom-sand-dune/50 bg-custom-sand-dune/10 text-custom-sand-dune"
-              : "border-white/10 bg-white/5 text-gray-400 hover:text-gray-200"
-          }`}
-        >
-          <span
-            className={`h-2 w-2 rounded-full ${
-              comparisonEnabled ? "bg-custom-sand-dune" : "bg-gray-500"
-            }`}
-          />
-          {comparisonEnabled
-            ? "Comparison enabled"
-            : "Compare with another period"}
-        </button>
-      </div>
-
-      {/* Comparison date selection */}
-      {comparisonEnabled && (
-        <div className="mb-5 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-center gap-3">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-blue-400" />
-              <span className="text-sm font-medium text-blue-300">
-                Comparison period
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setComparisonTouched(false);
-                syncComparisonToPrevious(startDate, endDate);
-              }}
-              className="rounded-md border border-blue-400/30 bg-blue-400/10 px-2.5 py-1 text-xs text-blue-200 transition hover:bg-blue-400/20"
-            >
-              Match previous length
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <label className="sr-only" htmlFor="comparison-start-date">
-              Comparison start date
-            </label>
-            <input
-              id="comparison-start-date"
-              type="date"
-              value={formatDate(comparisonStartDate)}
-              max={formatDate(comparisonEndDate)}
-              onChange={(e) => {
-                if (!e.target.value) return;
-                setComparisonTouched(true);
-                setComparisonStartDate(new Date(`${e.target.value}T00:00:00`));
-              }}
-              className="min-w-0 rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-sm text-gray-300 outline-none focus:border-blue-400/50"
-            />
-
-            <ArrowRight
-              size={16}
-              aria-hidden="true"
-              className="shrink-0 text-blue-400"
-            />
-
-            <label className="sr-only" htmlFor="comparison-end-date">
-              Comparison end date
-            </label>
-            <input
-              id="comparison-end-date"
-              type="date"
-              value={formatDate(comparisonEndDate)}
-              min={formatDate(comparisonStartDate)}
-              onChange={(e) => {
-                if (!e.target.value) return;
-                setComparisonTouched(true);
-                setComparisonEndDate(new Date(`${e.target.value}T00:00:00`));
-              }}
-              className="min-w-0 rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-sm text-gray-300 outline-none focus:border-blue-400/50"
-            />
-          </div>
-        </div>
-      )}
 
       {/* Summary */}
       {statistics && !loading && !error && (
@@ -440,17 +311,35 @@ export default function IngredientExpenseChart() {
         </div>
       )}
 
-      {/* Legend above chart when comparing */}
-      {comparisonEnabled && !loading && !error && chartData.length > 0 && (
-        <div className="mb-3 flex justify-center gap-5 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#d6c2a1]" />
-            <span className="text-gray-300">Current period</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#60a5fa]" />
-            <span className="text-gray-300">Comparison period</span>
-          </div>
+      {/* Legend & Top 10 / Show all toggle */}
+      {!loading && !error && allChartData.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1 text-xs">
+          {comparisonEnabled ? (
+            <div className="flex flex-wrap items-center justify-center gap-5">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#d6c2a1]" />
+                <span className="text-gray-300">Current period</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#60a5fa]" />
+                <span className="text-gray-300">Comparison period</span>
+              </div>
+            </div>
+          ) : (
+            <div />
+          )}
+
+          {hasMoreThanTopLimit && (
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-gray-200 transition hover:bg-white/15"
+            >
+              {showAll
+                ? `Show top ${STATS_TOP_LIMIT}`
+                : `Show all (${allChartData.length})`}
+            </button>
+          )}
         </div>
       )}
 

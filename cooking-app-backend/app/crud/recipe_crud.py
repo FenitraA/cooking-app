@@ -181,7 +181,7 @@ class RecipeCRUD:
         ]
 
     async def get_one(
-        self, db: AsyncSession, household_id: str, recipe_ingredient: str
+        self, db: AsyncSession, household_id: str, recipe_id: str
     ) -> RecipeRead | None:
 
         result = await db.execute(
@@ -193,7 +193,7 @@ class RecipeCRUD:
             .where(
                 Recipe.ref_household_id == household_id,
                 Recipe.state > 0,
-                Recipe.id == recipe_ingredient,
+                Recipe.id == recipe_id,
             )
         )
 

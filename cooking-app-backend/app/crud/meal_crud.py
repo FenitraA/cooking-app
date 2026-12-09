@@ -123,7 +123,7 @@ class MealCRUD:
     async def get_meal_recipe_setup(
         self, db: AsyncSession, household_id: str, recipe_id: str, nb_serving: int
     ) -> list[MealIngredientRead]:
-        recipe = await recipe_crud_instance.get_one(db, recipe_id)
+        recipe = await recipe_crud_instance.get_one(db,household_id, recipe_id)
 
         # Get ingredients stocks
         ingredient_ids = [

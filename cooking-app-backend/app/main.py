@@ -10,7 +10,7 @@ from starlette.requests import Request
 from app.api.v1.api import api_router
 from app.api.v1.cache_utils import lifespan
 from app.core.config import settings
-from app.core.exceptiond import (
+from app.core.exception import (
     sqlalchemy_exception_handler,
     unexpected_exception_handler,
 )
@@ -19,7 +19,7 @@ from app.core.security import limiter
 app = FastAPI(
     title="Cooking App",
     description="A FastAPI backend for the cooking webapp",
-    debug=True,
+    debug=False,
     lifespan=lifespan,
 )
 

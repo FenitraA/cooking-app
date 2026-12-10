@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+
 import {
   ResponsiveContainer,
   BarChart,
@@ -14,11 +16,14 @@ import {
 } from "recharts";
 
 import { formatDate, formatNumberToCurrency, getDateRange } from "@/lib/utils";
+
 import { fetchIngredientExpense } from "@/lib/stats/api";
 import { IngredientExpenseStatistics } from "@/lib/stats/types";
 import { DatePreset } from "@/lib/types";
+
 import ChartComparisonControls from "@/components/forms/ChartComparisonControl";
 import ChartDateFilterBox from "@/components/forms/ChartDateFilterBox";
+
 import { DAY_MS, TOP_LIMIT as STATS_TOP_LIMIT } from "@/lib/variables";
 
 function getPreviousPeriodRange(start: Date, end: Date) {
@@ -48,6 +53,8 @@ function formatDelta(current: number, baseline: number) {
 }
 
 export default function IngredientExpenseChart() {
+  const t = useTranslations("Stats");
+
   const initialRange = getDateRange("thisWeek");
   const initialPrev = getPreviousPeriodRange(
     initialRange.start,
@@ -55,14 +62,18 @@ export default function IngredientExpenseChart() {
   );
 
   const [startDate, setStartDate] = useState<Date>(() => initialRange.start);
+
   const [endDate, setEndDate] = useState<Date>(() => initialRange.end);
+
   const [datePreset, setDatePreset] = useState<DatePreset>("thisWeek");
 
   const [comparisonEnabled, setComparisonEnabled] = useState(false);
   const [comparisonTouched, setComparisonTouched] = useState(false);
+
   const [comparisonStartDate, setComparisonStartDate] = useState<Date>(
     () => initialPrev.start,
   );
+
   const [comparisonEndDate, setComparisonEndDate] = useState<Date>(
     () => initialPrev.end,
   );
@@ -71,22 +82,27 @@ export default function IngredientExpenseChart() {
 
   const [statistics, setStatistics] =
     useState<IngredientExpenseStatistics | null>(null);
+
   const [comparisonStatistics, setComparisonStatistics] =
     useState<IngredientExpenseStatistics | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const syncComparisonToPrevious = (nextStart: Date, nextEnd: Date) => {
     const prev = getPreviousPeriodRange(nextStart, nextEnd);
+
     setComparisonStartDate(prev.start);
     setComparisonEndDate(prev.end);
   };
 
   const handlePresetChange = (preset: DatePreset) => {
     setDatePreset(preset);
+
     if (preset === "custom") return;
 
     const range = getDateRange(preset);
+
     setStartDate(range.start);
     setEndDate(range.end);
 
@@ -98,6 +114,7 @@ export default function IngredientExpenseChart() {
   const handleStartDateChange = (nextStart: Date) => {
     setStartDate(nextStart);
     setDatePreset("custom");
+
     if (!comparisonTouched) {
       syncComparisonToPrevious(nextStart, endDate);
     }
@@ -106,6 +123,7 @@ export default function IngredientExpenseChart() {
   const handleEndDateChange = (nextEnd: Date) => {
     setEndDate(nextEnd);
     setDatePreset("custom");
+
     if (!comparisonTouched) {
       syncComparisonToPrevious(startDate, nextEnd);
     }
@@ -142,7 +160,7 @@ export default function IngredientExpenseChart() {
         }
       } catch {
         if (!cancelled) {
-          setError("Unable to load ingredient expenses.");
+          setError(t("ingredientExpenses.unableToLoad"));
         }
       } finally {
         if (!cancelled) {
@@ -152,6 +170,7 @@ export default function IngredientExpenseChart() {
     };
 
     loadStatistics();
+
     return () => {
       cancelled = true;
     };
@@ -161,10 +180,12 @@ export default function IngredientExpenseChart() {
     comparisonEnabled,
     comparisonStartDate,
     comparisonEndDate,
+    t,
   ]);
 
   const totalCurrent = Number(statistics?.totalPrice ?? 0);
   const totalComparison = Number(comparisonStatistics?.totalPrice ?? 0);
+
   const summaryDelta = useMemo(
     () => formatDelta(totalCurrent, totalComparison),
     [totalCurrent, totalComparison],
@@ -193,6 +214,7 @@ export default function IngredientExpenseChart() {
 
     for (const item of secondaryData) {
       const existing = dataMap.get(item.ingredientName);
+
       if (existing) {
         existing.comparisonPrice = Number(item.totalPrice);
       } else {
@@ -211,6 +233,7 @@ export default function IngredientExpenseChart() {
   }, [statistics, comparisonStatistics]);
 
   const hasMoreThanTopLimit = allChartData.length > STATS_TOP_LIMIT;
+
   const chartData = useMemo(
     () =>
       hasMoreThanTopLimit && !showAll
@@ -221,12 +244,12 @@ export default function IngredientExpenseChart() {
 
   return (
     <section
-      aria-label="Ingredient expenses"
+      aria-label={t("ingredientExpenses.title")}
       className="rounded-xl border bg-white/10 p-6 shadow-hard-br"
     >
       <header className="mx-1 mb-6 flex flex-col items-center justify-center rounded-xl border border-custom-sand-dune/30 bg-custom-sand-dune/5 px-6 py-3 shadow-sm">
         <h2 className="text-lg font-semibold tracking-tight text-custom-sand-dune">
-          Ingredient expenses
+          {t("ingredientExpenses.title")}
         </h2>
       </header>
 
@@ -270,7 +293,7 @@ export default function IngredientExpenseChart() {
       {statistics && !loading && !error && (
         <div className="my-5 flex flex-col items-center gap-1.5 text-center">
           <span className="text-xs uppercase tracking-wider text-gray-400">
-            Total expenses
+            {t("ingredientExpenses.totalExpenses")}
           </span>
 
           <span className="text-2xl font-bold text-custom-sand-dune">
@@ -280,7 +303,9 @@ export default function IngredientExpenseChart() {
           {comparisonEnabled && comparisonStatistics && (
             <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-xs">
               <span className="text-blue-300">
-                vs. {formatNumberToCurrency(totalComparison)}
+                {t("comparison.versus", {
+                  value: formatNumberToCurrency(totalComparison),
+                })}
               </span>
 
               <span
@@ -295,14 +320,18 @@ export default function IngredientExpenseChart() {
                 {summaryDelta.direction === "up" && (
                   <ArrowUpRight size={13} aria-hidden="true" />
                 )}
+
                 {summaryDelta.direction === "down" && (
                   <ArrowDownRight size={13} aria-hidden="true" />
                 )}
+
                 {summaryDelta.direction === "flat" && (
                   <Minus size={13} aria-hidden="true" />
                 )}
+
                 {summaryDelta.diff >= 0 ? "+" : ""}
                 {formatNumberToCurrency(summaryDelta.diff)}
+
                 {summaryDelta.pct !== null &&
                   ` (${summaryDelta.pct >= 0 ? "+" : ""}${summaryDelta.pct.toFixed(1)}%)`}
               </span>
@@ -318,11 +347,16 @@ export default function IngredientExpenseChart() {
             <div className="flex flex-wrap items-center justify-center gap-5">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#d6c2a1]" />
-                <span className="text-gray-300">Current period</span>
+                <span className="text-gray-300">
+                  {t("comparison.currentPeriod")}
+                </span>
               </div>
+
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#60a5fa]" />
-                <span className="text-gray-300">Comparison period</span>
+                <span className="text-gray-300">
+                  {t("comparison.comparisonPeriod")}
+                </span>
               </div>
             </div>
           ) : (
@@ -336,8 +370,12 @@ export default function IngredientExpenseChart() {
               className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-gray-200 transition hover:bg-white/15"
             >
               {showAll
-                ? `Show top ${STATS_TOP_LIMIT}`
-                : `Show all (${allChartData.length})`}
+                ? t("ingredientExpenses.showTop", {
+                    limit: STATS_TOP_LIMIT,
+                  })
+                : t("ingredientExpenses.showAll", {
+                    count: allChartData.length,
+                  })}
             </button>
           )}
         </div>
@@ -359,26 +397,28 @@ export default function IngredientExpenseChart() {
       ) : error ? (
         <div className="flex h-64 flex-col items-center justify-center gap-3 text-center">
           <p className="text-sm text-red-400">{error}</p>
+
           <button
             type="button"
             onClick={() => handlePresetChange(datePreset)}
             className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs text-gray-200 hover:bg-white/15"
           >
-            Try again
+            {t("ingredientExpenses.tryAgain")}
           </button>
         </div>
       ) : chartData.length === 0 ? (
         <div className="flex h-64 flex-col items-center justify-center gap-2 text-center">
           <p className="text-sm text-gray-300">
-            No expenses found for this period.
+            {t("ingredientExpenses.noExpenses")}
           </p>
+
           {datePreset !== "thisMonth" && (
             <button
               type="button"
               onClick={() => handlePresetChange("thisMonth")}
               className="text-xs text-custom-sand-dune underline underline-offset-4 hover:opacity-80"
             >
-              View this month instead
+              {t("ingredientExpenses.viewThisMonth")}
             </button>
           )}
         </div>
@@ -434,11 +474,13 @@ export default function IngredientExpenseChart() {
                 cursor={{ fill: "rgba(255,255,255,0.04)" }}
                 content={({ active, payload, label }) => {
                   if (!active || !payload?.length) return null;
+
                   const row = payload[0].payload as {
                     ingredientName: string;
                     totalPrice: number;
                     comparisonPrice: number;
                   };
+
                   const share =
                     totalCurrent > 0
                       ? ((row.totalPrice / totalCurrent) * 100).toFixed(1)
@@ -449,16 +491,24 @@ export default function IngredientExpenseChart() {
                       <p className="mb-1.5 font-semibold text-[#d6c2a1]">
                         {label}
                       </p>
+
                       <p className="flex justify-between gap-4">
-                        <span className="text-gray-300">Current period:</span>
+                        <span className="text-gray-300">
+                          {t("comparison.currentPeriod")}:
+                        </span>
+
                         <span className="font-medium">
                           {formatNumberToCurrency(row.totalPrice)}
                           {share ? ` (${share}%)` : ""}
                         </span>
                       </p>
+
                       {comparisonEnabled && (
                         <p className="mt-1 flex justify-between gap-4">
-                          <span className="text-blue-300">Comparison:</span>
+                          <span className="text-blue-300">
+                            {t("comparison.comparisonPeriod")}:
+                          </span>
+
                           <span className="font-medium text-blue-200">
                             {formatNumberToCurrency(row.comparisonPrice)}
                           </span>
@@ -471,7 +521,7 @@ export default function IngredientExpenseChart() {
 
               <Bar
                 dataKey="totalPrice"
-                name="Current period"
+                name={t("comparison.currentPeriod")}
                 fill="#d6c2a1"
                 radius={[0, 6, 6, 0]}
                 barSize={comparisonEnabled ? 12 : 22}
@@ -489,7 +539,7 @@ export default function IngredientExpenseChart() {
               {comparisonEnabled && (
                 <Bar
                   dataKey="comparisonPrice"
-                  name="Comparison period"
+                  name={t("comparison.comparisonPeriod")}
                   fill="#60a5fa"
                   radius={[0, 6, 6, 0]}
                   barSize={12}

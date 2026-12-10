@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 
 import { formatDate, getMonthOptions } from "@/lib/utils";
@@ -31,28 +31,69 @@ export default function ChartDateFilterBox({
   endInputId = "chart-end-date-input",
   className = "",
 }: ChartDateFilterBoxProps) {
+  const t = useTranslations("Stats");
   const monthOptions = getMonthOptions();
 
   const staticOptions = [
-    { value: "thisWeek", label: "This week", group: "Relative periods" },
-    { value: "lastWeek", label: "Last week", group: "Relative periods" },
-    { value: "last7Days", label: "Last 7 days", group: "Relative periods" },
-    { value: "last30Days", label: "Last 30 days", group: "Relative periods" },
-    { value: "lastThreeMonths", label: "Last 3 months", group: "Relative periods" },
-    { value: "lastSixMonths", label: "Last 6 months", group: "Relative periods" },
-
-    { value: "thisMonth", label: "This month", group: "Calendar periods" },
-    { value: "lastMonth", label: "Last month", group: "Calendar periods" },
-    { value: "thisYear", label: "This year", group: "Calendar periods" },
-    { value: "lastYear", label: "Last year", group: "Calendar periods" },
-
+    {
+      value: "thisWeek",
+      label: t("dateFilters.thisWeek"),
+      group: t("dateFilters.relativePeriods"),
+    },
+    {
+      value: "lastWeek",
+      label: t("dateFilters.lastWeek"),
+      group: t("dateFilters.relativePeriods"),
+    },
+    {
+      value: "last7Days",
+      label: t("dateFilters.last7Days"),
+      group: t("dateFilters.relativePeriods"),
+    },
+    {
+      value: "last30Days",
+      label: t("dateFilters.last30Days"),
+      group: t("dateFilters.relativePeriods"),
+    },
+    {
+      value: "lastThreeMonths",
+      label: t("dateFilters.lastThreeMonths"),
+      group: t("dateFilters.relativePeriods"),
+    },
+    {
+      value: "lastSixMonths",
+      label: t("dateFilters.lastSixMonths"),
+      group: t("dateFilters.relativePeriods"),
+    },
+    {
+      value: "thisMonth",
+      label: t("dateFilters.thisMonth"),
+      group: t("dateFilters.calendarPeriods"),
+    },
+    {
+      value: "lastMonth",
+      label: t("dateFilters.lastMonth"),
+      group: t("dateFilters.calendarPeriods"),
+    },
+    {
+      value: "thisYear",
+      label: t("dateFilters.thisYear"),
+      group: t("dateFilters.calendarPeriods"),
+    },
+    {
+      value: "lastYear",
+      label: t("dateFilters.lastYear"),
+      group: t("dateFilters.calendarPeriods"),
+    },
     ...monthOptions.map((month) => ({
       value: month.value,
       label: month.label,
-      group: "Specific month",
+      group: t("dateFilters.specificMonth"),
     })),
-
-    { value: "custom", label: "Custom interval" },
+    {
+      value: "custom",
+      label: t("dateFilters.custom"),
+    },
   ];
 
   return (
@@ -69,9 +110,7 @@ export default function ChartDateFilterBox({
           getName={() => ""}
           fetchOptions={async () => []}
           selectedStaticValue={datePreset}
-          onStaticSelect={(value) =>
-            onPresetChange(value as DatePreset)
-          }
+          onStaticSelect={(value) => onPresetChange(value as DatePreset)}
           staticOptions={staticOptions}
         />
       </div>
@@ -79,7 +118,7 @@ export default function ChartDateFilterBox({
       {/* Date range */}
       <div className="flex flex-wrap items-center gap-1.5">
         <label className="sr-only" htmlFor={startInputId}>
-          Start date
+          {t("dateFilters.startDate")}
         </label>
 
         <input
@@ -89,9 +128,7 @@ export default function ChartDateFilterBox({
           max={formatDate(endDate)}
           onChange={(e) => {
             if (!e.target.value) return;
-            onStartDateChange(
-              new Date(`${e.target.value}T00:00:00`)
-            );
+            onStartDateChange(new Date(`${e.target.value}T00:00:00`));
           }}
           className="min-w-0 rounded-md border border-white/10 bg-[#202b38] px-2 py-1.5 text-xs text-gray-200 outline-none transition focus:border-custom-sand-dune/50 focus:ring-1 focus:ring-custom-sand-dune/30"
         />
@@ -103,7 +140,7 @@ export default function ChartDateFilterBox({
         />
 
         <label className="sr-only" htmlFor={endInputId}>
-          End date
+          {t("dateFilters.endDate")}
         </label>
 
         <input
@@ -113,9 +150,7 @@ export default function ChartDateFilterBox({
           min={formatDate(startDate)}
           onChange={(e) => {
             if (!e.target.value) return;
-            onEndDateChange(
-              new Date(`${e.target.value}T00:00:00`)
-            );
+            onEndDateChange(new Date(`${e.target.value}T00:00:00`));
           }}
           className="min-w-0 rounded-md border border-white/10 bg-[#202b38] px-2 py-1.5 text-xs text-gray-200 outline-none transition focus:border-custom-sand-dune/50 focus:ring-1 focus:ring-custom-sand-dune/30"
         />

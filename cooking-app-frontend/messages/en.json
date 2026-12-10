@@ -360,6 +360,47 @@
     }
   },
   "Stats": {
-    "ingredientExpense": "Ingredient expenses"
+    "ingredientExpense": "Ingredient expenses",
+
+    "dateFilters": {
+      "relativePeriods": "Relative periods",
+      "thisWeek": "This week",
+      "lastWeek": "Last week",
+      "last7Days": "Last 7 days",
+      "last30Days": "Last 30 days",
+      "lastThreeMonths": "Last 3 months",
+      "lastSixMonths": "Last 6 months",
+      "calendarPeriods": "Calendar periods",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year",
+      "lastYear": "Last year",
+      "specificMonth": "Specific month",
+      "custom": "Custom interval",
+      "startDate": "Start date",
+      "endDate": "End date"
+    },
+    "comparison": {
+      "comparisonOn": "Comparison on",
+      "comparePeriods": "Compare periods",
+      "startDate": "Comparison start date",
+      "endDate": "Comparison end date",
+      "matchLength": "Match length",
+      "currentPeriod": "Current period",
+      "comparisonPeriod": "Comparison period",
+      "versus": "vs. {value}"
+    },
+    "ingredientExpenses": {
+      "title": "Ingredient expenses",
+      "totalExpenses": "Total expenses",
+      "unableToLoad": "Unable to load ingredient expenses.",
+      "tryAgain": "Try again",
+      "noExpenses": "No expenses found for this period.",
+      "viewThisMonth": "View this month instead",
+      "showTop": "Show top {limit}",
+      "showAll": "Show all ({count})",
+      "currentPeriod": "Current period",
+      "comparisonPeriod": "Comparison period"
+    }
   }
 }

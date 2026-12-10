@@ -249,7 +249,7 @@ export default function GeneralAutocomplete<T>({
           <div className="max-h-60 overflow-auto p-1.5">
             {!loading && options.length === 0 ? (
               <div className="px-3 py-4 text-sm text-gray-500 text-center">
-                {t("errors.noResults")}
+                {gt("errors.noResults")}
               </div>
             ) : (
               options.map((item, i) => {

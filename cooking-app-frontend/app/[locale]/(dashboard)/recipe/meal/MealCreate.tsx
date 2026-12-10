@@ -22,6 +22,7 @@ import GeneralAutocomplete from "@/components/forms/GeneralAutocomplete";
 import Field from "@/components/forms/Field";
 import { NotebookText } from "lucide-react";
 import { MealCreate, RecipeBase } from "@/lib/recipe/types";
+import { logger } from "@/lib/logger";
 
 export default function MealCreatePage({
   onCreated,
@@ -129,6 +130,7 @@ export default function MealCreatePage({
         router.replace("/login");
         return;
       }
+      logger.error(""+e)
       const msg = getErrorMessage(e);
       setError(translations("errors.setupFailed", { message: msg }));
     } finally {

@@ -199,9 +199,9 @@
     "basicInfos": "Informations générales",
     "typeToSearch": "Saisissez le nom d’une recette",
     "saveToItemsToBuyConfirmationMessage": "Voulez-vous ajouter les ingrédients de cette recette à votre liste de courses ?",
-    "aria":{
-      "increaseServings" : "Augmenter portion",
-      "decreaseServings" : "Diminuer portion"
+    "aria": {
+      "increaseServings": "Augmenter portion",
+      "decreaseServings": "Diminuer portion"
     },
     "filters": {
       "name": "Nom",
@@ -359,6 +359,46 @@
     }
   },
   "Stats": {
-    "ingredientExpense": "Depenses par ingredient"
+    "ingredientExpense": "Depenses par ingredient",
+    "dateFilters": {
+      "relativePeriods": "Périodes relatives",
+      "thisWeek": "Cette semaine",
+      "lastWeek": "La semaine dernière",
+      "last7Days": "Les 7 derniers jours",
+      "last30Days": "Les 30 derniers jours",
+      "lastThreeMonths": "Les 3 derniers mois",
+      "lastSixMonths": "Les 6 derniers mois",
+      "calendarPeriods": "Périodes calendaires",
+      "thisMonth": "Ce mois-ci",
+      "lastMonth": "Le mois dernier",
+      "thisYear": "Cette année",
+      "lastYear": "L'année dernière",
+      "specificMonth": "Mois spécifique",
+      "custom": "Intervalle personnalisé",
+      "startDate": "Date de début",
+      "endDate": "Date de fin"
+    },
+    "comparison": {
+      "comparisonOn": "Comparaison activée",
+      "comparePeriods": "Comparer les périodes",
+      "startDate": "Date de début de comparaison",
+      "endDate": "Date de fin de comparaison",
+      "matchLength": "Même durée",
+      "currentPeriod": "Période actuelle",
+      "comparisonPeriod": "Période de comparaison",
+      "versus": "contre {value}"
+    },
+    "ingredientExpenses": {
+      "title": "Dépenses en ingrédients",
+      "totalExpenses": "Dépenses totales",
+      "unableToLoad": "Impossible de charger les dépenses en ingrédients.",
+      "tryAgain": "Réessayer",
+      "noExpenses": "Aucune dépense trouvée pour cette période.",
+      "viewThisMonth": "Afficher ce mois-ci",
+      "showTop": "Afficher les {limit} premiers",
+      "showAll": "Tout afficher ({count})",
+      "currentPeriod": "Période actuelle",
+      "comparisonPeriod": "Période de comparaison"
+    }
   }
 }

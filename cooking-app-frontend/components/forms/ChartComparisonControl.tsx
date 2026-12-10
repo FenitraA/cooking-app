@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowRight, GitCompareArrows } from "lucide-react";
 
 import { formatDate } from "@/lib/utils";
@@ -32,6 +32,8 @@ export default function ChartComparisonControls({
   endInputId = "chart-comparison-end-date",
   className = "",
 }: ChartComparisonControlsProps) {
+  const t = useTranslations("Stats");
+
   return (
     <div
       className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 transition-colors ${
@@ -51,7 +53,9 @@ export default function ChartComparisonControls({
         }`}
       >
         <GitCompareArrows size={14} />
-        {enabled ? "Comparison on" : "Compare periods"}
+        {enabled
+          ? t("comparison.comparisonOn")
+          : t("comparison.comparePeriods")}
       </button>
 
       {enabled && (
@@ -61,7 +65,7 @@ export default function ChartComparisonControls({
           {/* Date range */}
           <div className="flex flex-wrap items-center gap-1.5">
             <label className="sr-only" htmlFor={startInputId}>
-              Comparison start date
+              {t("comparison.startDate")}
             </label>
 
             <input
@@ -72,7 +76,7 @@ export default function ChartComparisonControls({
               onChange={(e) => {
                 if (!e.target.value) return;
                 onComparisonStartDateChange(
-                  new Date(`${e.target.value}T00:00:00`)
+                  new Date(`${e.target.value}T00:00:00`),
                 );
               }}
               className="min-w-0 rounded-md border border-blue-300/20 bg-blue-950/40 px-2 py-1.5 text-xs text-blue-100 outline-none focus:border-blue-400/60"
@@ -85,7 +89,7 @@ export default function ChartComparisonControls({
             />
 
             <label className="sr-only" htmlFor={endInputId}>
-              Comparison end date
+              {t("comparison.endDate")}
             </label>
 
             <input
@@ -96,7 +100,7 @@ export default function ChartComparisonControls({
               onChange={(e) => {
                 if (!e.target.value) return;
                 onComparisonEndDateChange(
-                  new Date(`${e.target.value}T00:00:00`)
+                  new Date(`${e.target.value}T00:00:00`),
                 );
               }}
               className="min-w-0 rounded-md border border-blue-300/20 bg-blue-950/40 px-2 py-1.5 text-xs text-blue-100 outline-none focus:border-blue-400/60"
@@ -109,7 +113,7 @@ export default function ChartComparisonControls({
             onClick={onMatchPreviousLength}
             className="rounded-md border border-blue-400/20 bg-blue-400/10 px-2 py-1.5 text-xs text-blue-200 transition hover:bg-blue-400/20"
           >
-            Match length
+            {t("comparison.matchLength")}
           </button>
         </>
       )}

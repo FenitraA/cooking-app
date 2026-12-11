@@ -1,3 +1,17 @@
+class AppException(Exception):
+    def __init__(
+            self,
+            code: str,
+            status_code: int = 400,
+            details: dict | None = None,
+    ):
+        self.code = code
+        self.status_code = status_code
+        self.details = details or {}
+
+        super().__init__(code)
+
+
 class RefreshTokenNotFound(Exception):
     """Raised when the RefreshToken does not have a
     corresponding database equivalent."""
@@ -11,16 +25,22 @@ class RefreshTokenRevoked(Exception):
     """Raised when the RefreshToken is revoked."""
 
 
-class NotEnoughStock(Exception):
-    def __init__(self, ingredient_name, ingredient_unit, missing_quantity=None):
-        self.ingredient_name = ingredient_name
-        self.missing_quantity = missing_quantity
-
-        message = (
-            f"Pas assez de stock pour {ingredient_name},"
-            f"Quantité manquante: {missing_quantity} {ingredient_unit}"
+class NotEnoughStock(AppException):
+    def __init__(
+            self,
+            ingredient_name: str,
+            ingredient_unit: str,
+            missing_quantity: str,
+    ):
+        super().__init__(
+            code="NOT_ENOUGH_STOCK",
+            status_code=409,
+            details={
+                "ingredient_name": ingredient_name,
+                "ingredient_unit": ingredient_unit,
+                "missing_quantity": missing_quantity,
+            },
         )
-        super().__init__(message)
 
 
 class IngredientStockHouseholdMismatchError(Exception):

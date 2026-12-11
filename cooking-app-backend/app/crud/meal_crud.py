@@ -182,7 +182,7 @@ class MealCRUD:
                 raise NotEnoughStock(
                     ingredient_name,
                     ingredient_unit,
-                    missing_quantity=required,
+                    missing_quantity=str(required),
                 )
         return allocations
 

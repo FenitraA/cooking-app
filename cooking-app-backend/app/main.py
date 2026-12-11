@@ -12,9 +12,10 @@ from app.api.v1.cache_utils import lifespan
 from app.core.config import settings
 from app.core.exception import (
     sqlalchemy_exception_handler,
-    unexpected_exception_handler,
+    unexpected_exception_handler, app_exception_handler,
 )
 from app.core.security import limiter
+from app.schemas.exceptions import AppException
 
 app = FastAPI(
     title="Cooking App",
@@ -39,6 +40,10 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
 # if settings.ENVIRONMENT == "dev":
 #     app.add_middleware(DelayMiddleware, delay=1.0)
 # app.add_middleware(TokenAuthMiddleware)
+app.add_exception_handler(
+    AppException,
+    app_exception_handler,
+)
 
 app.add_exception_handler(
     SQLAlchemyError,

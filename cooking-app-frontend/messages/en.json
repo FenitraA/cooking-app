@@ -402,5 +402,9 @@
       "currentPeriod": "Current period",
       "comparisonPeriod": "Comparison period"
     }
-  }
+  },
+    "Errors": {
+        "UNEXPECTED_ERROR" : "An unexpected error occurred",
+        "NOT_ENOUGH_STOCK": "Not enough stock for {ingredient}. Missing quantity: {quantity} {unit}."
+    }
 }

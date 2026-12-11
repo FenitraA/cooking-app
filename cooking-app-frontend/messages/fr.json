@@ -400,5 +400,9 @@
       "currentPeriod": "Période actuelle",
       "comparisonPeriod": "Période de comparaison"
     }
-  }
+  },
+    "Errors": {
+        "UNEXPECTED_ERROR" : "Une erreur inattendue s'est produite",
+        "NOT_ENOUGH_STOCK": "Stock insuffisant pour {ingredient}. Quantité manquante : {quantity} {unit}."
+    }
 }

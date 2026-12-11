@@ -35,18 +35,13 @@ export async function apiFetch<TResponse>(
   }
 
   if (!response.ok) {
-    const message = await response.text();
+    const errorData = await response.json();
 
-    throw new Error(
-      message || `API request failed with status ${response.status}`,
-    );
+    throw errorData;
   }
 
   // Handle responses without a body, such as HTTP 204.
-  if (
-    response.status === 204 ||
-    response.status === 205
-  ) {
+  if (response.status === 204 || response.status === 205) {
     return undefined as CamelCasedPropertiesDeep<TResponse>;
   }
 

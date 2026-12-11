@@ -1,12 +1,13 @@
 import { Button } from "flowbite-react";
 import {
+  formatNumber,
   formatNumberToCurrency,
   getMealIngredientStockDescription,
   getRecipeName,
 } from "@/lib/utils";
 
 import { useSearchParams } from "next/navigation";
-import { getErrorMessage, UnauthorizedError } from "@/lib/errors";
+import { getApiError, getErrorMessage, UnauthorizedError } from "@/lib/errors";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -36,6 +37,7 @@ export default function MealCreatePage({
 
   const translations = useTranslations("Meal");
   const generalTranslations = useTranslations("General");
+  const errorTranslations = useTranslations("Errors");
 
   const [selectedRecipe, setSelectedRecipe] = useState<RecipeBase | null>(null);
 
@@ -115,8 +117,7 @@ export default function MealCreatePage({
         id: "",
         refMealId: "",
         refIngredientUnitId: "",
-        refIngredientStockId:
-          element.mealIngredientBase.refIngredientStockId,
+        refIngredientStockId: element.mealIngredientBase.refIngredientStockId,
         ingredientName: element.ingredientName, // optional, only for reads
         ingredientUnit: element.ingredientUnit, // optional, only for reads
         stockDescription: getMealIngredientStockDescription(element), // optional, only for reads
@@ -125,14 +126,29 @@ export default function MealCreatePage({
       }));
 
       setMeal((p) => ({ ...p, mealIngredients: mealIngredientsBases }));
-    } catch (e: unknown) {
-      if (e instanceof UnauthorizedError) {
-        router.replace("/login");
-        return;
+    } catch (error) {
+      const apiError = getApiError(error);
+
+      if (apiError) {
+        switch (apiError.code) {
+          case "NOT_ENOUGH_STOCK":
+            setError(
+              errorTranslations("NOT_ENOUGH_STOCK", {
+                ingredient: String(apiError.details?.ingredient_name),
+                quantity: formatNumber(
+                  Number(apiError.details?.missing_quantity),
+                ),
+                unit: String(apiError.details?.ingredient_unit),
+              }),
+            );
+            break;
+
+          default:
+            setError(errorTranslations("UNEXPECTED_ERROR"));
+        }
+      } else {
+        setError(errorTranslations("UNEXPECTED_ERROR"));
       }
-      logger.error(""+e)
-      const msg = getErrorMessage(e);
-      setError(translations("errors.setupFailed", { message: msg }));
     } finally {
       setLoadingMealSetup(false);
     }
@@ -245,8 +261,8 @@ export default function MealCreatePage({
         className="border-b border-white/20 pb-4 mx-4"
       />
       <div className="text-sm text-gray-300 mx-4">
-        <span className="underline">{generalTranslations("totalCost")}</span>{" "}
-        : {formatNumberToCurrency(totalPrice)}
+        <span className="underline">{generalTranslations("totalCost")}</span> :{" "}
+        {formatNumberToCurrency(totalPrice)}
       </div>
       <div className="flex flex-col space-y-3 pb-4 mx-4">
         <Button

@@ -31,6 +31,7 @@ async def search_shopping_items(
     request: Request,
     name: str | None = None,
     ingredient_id: str | None = None,
+    item_category_id: str | None = None,
     start_date: date | None = None,
     end_date: date | None = None,
     offset: int = 0,
@@ -39,7 +40,7 @@ async def search_shopping_items(
     current_user=Depends(require_roles(settings.READ_ONLY_ROLE_DENOMINATION)),
 ):
     return await shopping_item_crud_instance.search_with_pagination(
-        db, name, ingredient_id, start_date, end_date, offset, limit
+        db, name, ingredient_id,item_category_id, start_date, end_date, offset, limit
     )
 
 

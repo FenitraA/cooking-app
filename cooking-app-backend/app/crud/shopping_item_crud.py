@@ -25,10 +25,10 @@ class ShoppingItemCRUD:
         return shopping_item
 
     async def bulk_create(
-        self,
-        db: AsyncSession,
-        data: list[ShoppingItemData],
-        shopping_id: str,
+            self,
+            db: AsyncSession,
+            data: list[ShoppingItemData],
+            shopping_id: str,
     ) -> list[ShoppingItem]:
         result = await db.execute(
             insert(ShoppingItem).returning(ShoppingItem),
@@ -44,7 +44,7 @@ class ShoppingItemCRUD:
         return list(result.scalars().all())
 
     async def soft_delete(
-        self, db: AsyncSession, shopping_item_id: str
+            self, db: AsyncSession, shopping_item_id: str
     ) -> ShoppingItem | None:
         shopping_item = await db.scalar(
             select(ShoppingItem).where(
@@ -60,7 +60,7 @@ class ShoppingItemCRUD:
         return shopping_item
 
     async def get_shopping_items_batch(
-        self, db: AsyncSession, shopping_ids: list[str]
+            self, db: AsyncSession, shopping_ids: list[str]
     ) -> list[ShoppingItemRead]:
         result = await db.execute(
             select(
@@ -94,14 +94,15 @@ class ShoppingItemCRUD:
         ]
 
     async def search_with_pagination(
-        self,
-        db: AsyncSession,
-        name: str | None = None,
-        ingredient_id: str | None = None,
-        start_date: date | None = None,
-        end_date: date | None = None,
-        offset: int = 0,
-        limit: int = 20,
+            self,
+            db: AsyncSession,
+            name: str | None = None,
+            ingredient_id: str | None = None,
+            item_category_id: str | None = None,
+            start_date: date | None = None,
+            end_date: date | None = None,
+            offset: int = 0,
+            limit: int = 20,
     ) -> ShoppingItemSearchResult:
 
         query = (
@@ -142,6 +143,9 @@ class ShoppingItemCRUD:
             count_query = count_query.where(
                 ShoppingItem.ref_ingredient_id == ingredient_id
             )
+        if item_category_id:
+            query = query.where(ShoppingItem.ref_item_category_id == item_category_id)
+            count_query = count_query.where(ShoppingItem.ref_item_category_id == item_category_id)
         if start_date:
             query = query.where(Shopping.shopping_date >= start_date)
             count_query = count_query.where(Shopping.shopping_date >= start_date)

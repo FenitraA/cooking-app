@@ -128,6 +128,10 @@ export default function MealCreatePage({
       setMeal((p) => ({ ...p, mealIngredients: mealIngredientsBases }));
     } catch (error) {
       const apiError = getApiError(error);
+      if (error instanceof UnauthorizedError) {
+        router.replace("/login");
+        return;
+      }
 
       if (apiError) {
         switch (apiError.code) {

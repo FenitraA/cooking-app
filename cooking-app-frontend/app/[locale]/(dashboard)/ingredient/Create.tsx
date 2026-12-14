@@ -25,6 +25,7 @@ import {
 } from "@/lib/utils";
 import GeneralAutocomplete from "@/components/forms/GeneralAutocomplete";
 import SafeImage from "@/components/forms/SafeImage";
+import { getTranslatedError } from "@/lib/central-message";
 
 export default function IngredientCreatePage({
   onCreated,
@@ -136,8 +137,7 @@ export default function IngredientCreatePage({
         return;
       }
 
-      const msg = getErrorMessage(e);
-      setError(translations("errors.createFailed", { message: msg }));
+      setError(getTranslatedError(e, translations));
     } finally {
       setSubmitting(false);
     }

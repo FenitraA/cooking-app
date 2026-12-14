@@ -1,9 +1,12 @@
 import { logger } from "./logger";
+import { formatNumber } from "./utils";
 
 export interface ApiError {
   success: false;
-  code: string;
+  code?: string;
+  message?: string;
   details?: Record<string, unknown>;
+  error_id?: string;
 }
 
 export class AppError extends Error {
@@ -28,19 +31,38 @@ export function getErrorMessage(error: unknown): string {
   if (typeof error === "string") return error;
   return "Something went wrong";
 }
-
 export function getApiError(error: unknown): ApiError | null {
-        logger.info("there it is : "+error);
   if (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    typeof error.code === "string"
+    typeof error !== "object" ||
+    error === null ||
+    !("success" in error) ||
+    error.success !== false
   ) {
-        logger.info("Api error");
-    return error as ApiError;
+    return null;
   }
-        logger.info("Not Api error");
 
-  return null;
+  return error as ApiError;
+}
+
+export function logApiError(error: ApiError) {
+  if (error.error_id) {
+    console.error(`[API Error] ${error.error_id}`, {
+      code: error.code,
+    });
+  }
+}
+
+export function getApiErrorTranslationParams(
+  details?: Record<string, unknown>,
+) {
+  if (!details) return {};
+
+  return Object.fromEntries(
+    Object.entries(details).map(([key, value]) => [
+      key,
+      typeof value === "string" && !isNaN(Number(value))
+        ? formatNumber(Number(value))
+        : String(value ?? ""),
+    ]),
+  );
 }

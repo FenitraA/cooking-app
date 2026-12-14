@@ -119,6 +119,9 @@ export function fetchShoppingItemSearch(
   if (searchParams.ingredientId) {
     params.set("ingredient_id", searchParams.ingredientId);
   }
+  if (searchParams.itemCategoryId) {
+    params.set("item_category_id", searchParams.itemCategoryId);
+  }
   if (searchParams.offset !== undefined) {
     params.set("offset", String(searchParams.offset));
   }

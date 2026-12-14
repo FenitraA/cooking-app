@@ -130,7 +130,7 @@
     "description": "Gérez votre stock d’ingrédients.",
     "countLabel": "Total",
     "editTitle": "Détails de l’ingrédient",
-    "typeToSearch": "Nom de l’ingrédient",
+    "typeToSearch": "Selectionner un ingredient...",
     "images": {
       "choose": "Choisir une image",
       "chooseNew": "Choisir une nouvelle image"

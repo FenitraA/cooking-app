@@ -14,11 +14,12 @@ import {
 import Field from "@/components/forms/Field";
 import CustomPagination from "@/components/forms/CustomPagination";
 import {
+  ItemCategoryBase,
   ShoppingItemRead,
   ShoppingItemSearchParams,
   ShoppingItemSearchResult,
 } from "@/lib/shopping/types";
-import { fetchShoppingItemSearch } from "@/lib/shopping/api";
+import { fetchItemCategories, fetchShoppingItemSearch } from "@/lib/shopping/api";
 import GeneralAutocomplete from "@/components/forms/GeneralAutocomplete";
 import { IngredientBase } from "@/lib/ingredient/types";
 import {
@@ -26,6 +27,7 @@ import {
   formatNumber,
   formatNumberToCurrency,
   getIngredientName,
+  getItemCategoryName,
 } from "@/lib/utils";
 import { fetchIngredientByName } from "@/lib/ingredient/api";
 
@@ -40,6 +42,7 @@ export default function ShoppingItemListPage() {
       offset: 0,
       name: undefined,
       ingredientId: undefined,
+      itemCategoryId: undefined,
       startDate: undefined,
       endDate: undefined,
     });
@@ -53,6 +56,8 @@ export default function ShoppingItemListPage() {
 
   const [selectedIngredient, setSelectedIngredient] =
     useState<IngredientBase | null>(null);
+  const [selectedItemCategory, setSelectedItemCategory] =
+    useState<ItemCategoryBase | null>(null);
 
   const pagination = useMemo(() => {
     const perPage = Math.max(1, shoppingItemSearchParams.limit ?? 50);
@@ -163,6 +168,28 @@ export default function ShoppingItemListPage() {
         }}
         getName={getIngredientName}
         fetchOptions={fetchIngredientByName}
+      />
+      <GeneralAutocomplete<ItemCategoryBase>
+        translationsKey="ItemCategory"
+        showShadow={false}
+        className="w-full sm:max-w-100"
+        value={selectedItemCategory}
+        onSelect={(d) => {
+          setSelectedItemCategory(d);
+          setShoppingItemSearchParams((p) => ({
+            ...p,
+            itemCategoryId: d.id,
+          }));
+        }}
+        onClear={() => {
+          setSelectedItemCategory(null);
+          setShoppingItemSearchParams((p) => ({
+            ...p,
+            itemCategoryId: undefined,
+          }));
+        }}
+        getName={getItemCategoryName}
+        fetchOptions={fetchItemCategories}
       />
       <Field
         className="w-full sm:w-auto"

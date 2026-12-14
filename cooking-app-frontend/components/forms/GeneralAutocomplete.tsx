@@ -196,7 +196,7 @@ export default function GeneralAutocomplete<T>({
                 void loadOptions("");
               }
             }}
-            placeholder={gt("searchAndSelect")}
+            placeholder={t("typeToSearch")}
           />
 
           {/* Fixed action area */}

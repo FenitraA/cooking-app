@@ -92,6 +92,7 @@ export type ItemToBuyUpdateData =
 export interface ShoppingItemSearchParamsApi {
   name?: string;
   ingredient_id?: string;
+  item_category_id?: string;
   start_date?: string;
   end_date?: string;
   offset?: number;

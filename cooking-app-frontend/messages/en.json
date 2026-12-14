@@ -131,7 +131,7 @@
     "description": "Manage your ingredients stock.",
     "countLabel": "Total",
     "editTitle": "Ingredient details",
-    "typeToSearch": "Ingredient name",
+    "typeToSearch": "Type an ingredient...",
     "images": {
       "choose": "Choose an image",
       "chooseNew": "Choose a new image"

@@ -15,6 +15,7 @@ import {
 } from "./ingredient/types";
 import { MealIngredientRead, RecipeBase } from "./recipe/types";
 import { ItemCategoryBase } from "./shopping/types";
+import { toSnakeCase } from "./case-converter";
 
 export const getIngredientUnitName = (g: IngredientUnitBase) =>
   g.name.toLocaleString();
@@ -377,5 +378,27 @@ export function getMonthOptions() {
         year: "numeric",
       }),
     };
+  });
+}
+export function appendSearchParams(
+  params: URLSearchParams,
+  searchParams: Record<string, unknown>,
+  transformers: Record<string, (value: unknown) => string> = {},
+) {
+  Object.entries(searchParams).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === "") return;
+
+    const snakeKey = toSnakeCase(key);
+    const transform = transformers[key] ?? String;
+
+    if (Array.isArray(value)) {
+      value.forEach((item) => {
+        if (item !== undefined && item !== null) {
+          params.append(snakeKey, transform(item));
+        }
+      });
+    } else {
+      params.set(snakeKey, transform(value));
+    }
   });
 }

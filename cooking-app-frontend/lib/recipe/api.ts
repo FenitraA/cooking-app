@@ -1,5 +1,6 @@
 import { apiFetch } from "../api-client";
 import { ItemToBuyBase } from "../shopping/types";
+import { appendSearchParams } from "../utils";
 import { BASE_URL } from "../variables";
 import type {
   DeleteMealData,
@@ -34,23 +35,7 @@ export function fetchRecipesSearch(
 ): Promise<RecipeSearchResult> {
   const params = new URLSearchParams();
 
-  if (searchParams.name) {
-    params.set("name", searchParams.name);
-  }
-  if (searchParams.maxMakingTime !== undefined) {
-    params.set("max_making_time", String(searchParams.maxMakingTime));
-  }
-  if (searchParams.ingredientIds) {
-    for (const id of searchParams.ingredientIds) {
-      params.append("ingredient_ids", id);
-    }
-  }
-  if (searchParams.offset !== undefined) {
-    params.set("offset", String(searchParams.offset));
-  }
-  if (searchParams.limit !== undefined) {
-    params.set("limit", String(searchParams.limit));
-  }
+  appendSearchParams(params, searchParams);
 
   return apiFetch<RecipeSearchResult>(
     `${BASE_URL}/proxy/recipes?${params.toString()}`,
@@ -73,8 +58,14 @@ export function fetchRecipeById(recipeId: string): Promise<RecipeRead> {
   );
 }
 
-export function recipeToItemsToBuy(recipeId: string,nbServing : number): Promise<ItemToBuyBase[]> {
-  const body: RecipeToItemsToBuyData = { recipeId: recipeId , nbServing : nbServing};
+export function recipeToItemsToBuy(
+  recipeId: string,
+  nbServing: number,
+): Promise<ItemToBuyBase[]> {
+  const body: RecipeToItemsToBuyData = {
+    recipeId: recipeId,
+    nbServing: nbServing,
+  };
 
   return apiFetch<ItemToBuyBase[]>(
     `${BASE_URL}/proxy/recipes/to-items-to-buy`,
@@ -132,21 +123,7 @@ export function fetchMealSearch(
 ): Promise<MealSearchResult> {
   const params = new URLSearchParams();
 
-  if (searchParams.recipeName) {
-    params.set("recipe_name", searchParams.recipeName);
-  }
-  if (searchParams.startDate) {
-    params.set("start_date", String(searchParams.startDate));
-  }
-  if (searchParams.endDate) {
-    params.set("end_date", String(searchParams.endDate));
-  }
-  if (searchParams.offset !== undefined) {
-    params.set("offset", String(searchParams.offset));
-  }
-  if (searchParams.limit !== undefined) {
-    params.set("limit", String(searchParams.limit));
-  }
+  appendSearchParams(params, searchParams);
 
   return apiFetch<MealSearchResult>(
     `${BASE_URL}/proxy/recipes/meals?${params.toString()}`,

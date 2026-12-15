@@ -1,5 +1,6 @@
-
 import { apiFetch } from "../api-client";
+import { toSnakeCase } from "../case-converter";
+import { appendSearchParams } from "../utils";
 import { BASE_URL } from "../variables";
 import type {
   DeleteIngredientStockData,
@@ -19,13 +20,10 @@ import type {
 export function createIngredient(
   body: IngredientBase,
 ): Promise<IngredientBase> {
-  return apiFetch<IngredientBase>(
-    `${BASE_URL}/proxy/ingredients`,
-    {
-      method: "POST",
-      json: body,
-    },
-  );
+  return apiFetch<IngredientBase>(`${BASE_URL}/proxy/ingredients`, {
+    method: "POST",
+    json: body,
+  });
 }
 
 export function fetchIngredientsSearch(
@@ -33,27 +31,9 @@ export function fetchIngredientsSearch(
 ): Promise<IngredientSearchResult> {
   const params = new URLSearchParams();
 
-  if (searchParams.name) {
-    params.set("name", searchParams.name);
-  }
-  if (searchParams.typeId) {
-    params.set("type_id", searchParams.typeId);
-  }
-  if (searchParams.minStock !== undefined) {
-    params.set("min_stock", String(searchParams.minStock));
-  }
-  if (searchParams.sortBy) {
-    params.set("sort_by", searchParams.sortBy);
-  }
-  if (searchParams.sortDirection) {
-    params.set("sort_direction", searchParams.sortDirection);
-  }
-  if (searchParams.offset !== undefined) {
-    params.set("offset", String(searchParams.offset));
-  }
-  if (searchParams.limit !== undefined) {
-    params.set("limit", String(searchParams.limit));
-  }
+  appendSearchParams(params, searchParams, {
+    sortBy: (value) => toSnakeCase(String(value)),
+  });
 
   return apiFetch<IngredientSearchResult>(
     `${BASE_URL}/proxy/ingredients?${params.toString()}`,
@@ -95,25 +75,19 @@ export function fetchIngredientById(
 export function updateIngredient(
   body: IngredientUpdateData,
 ): Promise<IngredientRead> {
-  return apiFetch<IngredientRead>(
-    `${BASE_URL}/proxy/ingredients/update`,
-    {
-      method: "PATCH",
-      json: body,
-    },
-  );
+  return apiFetch<IngredientRead>(`${BASE_URL}/proxy/ingredients/update`, {
+    method: "PATCH",
+    json: body,
+  });
 }
 
 export function setIngredientImage(
   body: IngredientImageData,
 ): Promise<IngredientRead> {
-  return apiFetch<IngredientRead>(
-    `${BASE_URL}/proxy/ingredients/image`,
-    {
-      method: "PATCH",
-      json: body,
-    },
-  );
+  return apiFetch<IngredientRead>(`${BASE_URL}/proxy/ingredients/image`, {
+    method: "PATCH",
+    json: body,
+  });
 }
 
 export function fetchIngredientStocks(
@@ -131,13 +105,10 @@ export function fetchIngredientStocks(
 export function createStock(
   body: IngredientStockBase,
 ): Promise<IngredientStockBase> {
-  return apiFetch<IngredientStockBase>(
-    `${BASE_URL}/proxy/ingredients/stocks`,
-    {
-      method: "POST",
-      json: body,
-    },
-  );
+  return apiFetch<IngredientStockBase>(`${BASE_URL}/proxy/ingredients/stocks`, {
+    method: "POST",
+    json: body,
+  });
 }
 
 export function deleteIngredientStock(
@@ -160,9 +131,7 @@ export function fetchSellers(name: string): Promise<SellerBase[]> {
   );
 }
 
-export function fetchIngredientByName(
-  name: string,
-): Promise<IngredientBase[]> {
+export function fetchIngredientByName(name: string): Promise<IngredientBase[]> {
   const params = new URLSearchParams({ name });
 
   return apiFetch<IngredientBase[]>(

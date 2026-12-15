@@ -5,7 +5,7 @@ def smart_search(
     column: ColumnElement,
     search: str,
     *,
-    fuzzy_threshold: float = 0.15,
+    fuzzy_threshold: float = 0.25,
 ) -> tuple[ColumnElement, ColumnElement]:
     """
     Build a smart text search expression and its relevance ranking.

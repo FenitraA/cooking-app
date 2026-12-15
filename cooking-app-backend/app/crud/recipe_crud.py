@@ -324,10 +324,13 @@ class RecipeCRUD:
         query = query.where(Recipe.ref_household_id == household_id)
         count_query = count_query.where(Recipe.ref_household_id == household_id)
 
-        if name:
-            pattern = f"%{name}%"
-            query = query.where(Recipe.name.ilike(pattern))
-            count_query = count_query.where(Recipe.name.ilike(pattern))
+        if name and name.strip():
+            search_filter, ranking = smart_search(
+                Recipe.name,
+                name
+            )
+            count_query = count_query.where(search_filter)
+            query = query.where(search_filter)
 
         if max_making_time:
             query = query.where(Recipe.estimated_time <= max_making_time)

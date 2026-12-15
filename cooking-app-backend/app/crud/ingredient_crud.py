@@ -47,7 +47,7 @@ class IngredientCRUD:
         return new_ingredient
 
     async def set_image(
-        self, db: AsyncSession, image: IngredientImageData
+            self, db: AsyncSession, image: IngredientImageData
     ) -> IngredientRead | None:
         """
         Update ingredients image fields
@@ -68,7 +68,7 @@ class IngredientCRUD:
         return await ingredient_crud_instance.get_one(db, ingredient.id)
 
     async def get_one(
-        self, db: AsyncSession, ingredient_id: str
+            self, db: AsyncSession, ingredient_id: str
     ) -> IngredientRead | None:
         result = await db.execute(
             select(
@@ -105,27 +105,30 @@ class IngredientCRUD:
         )
 
     async def search_with_pagination(
-        self,
-        db: AsyncSession,
-        name: str | None = None,
-        ingredient_type_id: str | None = None,
-        min_stock: Decimal | None = None,
-        sort_by: str | None = None,
-        sort_direction: str = "asc",
-        offset: int = 0,
-        limit: int = 20,
+            self,
+            db: AsyncSession,
+            name: str | None = None,
+            ingredient_type_id: str | None = None,
+            min_stock: Decimal | None = None,
+            sort_by: str | None = None,
+            sort_direction: str = "asc",
+            offset: int = 0,
+            limit: int = 20,
     ) -> IngredientSearchResult:
 
         SORT_COLUMNS = {
             "unit_cost": (
-                Ingredient.estimated_price
-                / func.coalesce(IngredientUnit.multiplier_to_base, 1)
+                    Ingredient.estimated_price
+                    / func.coalesce(IngredientUnit.multiplier_to_base, 1)
             ),
             "quantity_left": (
-                ingredient_quantity_left_subquery.c.quantity_left
-                * func.coalesce(IngredientUnit.multiplier_to_base, 1)
+                    ingredient_quantity_left_subquery.c.quantity_left
+                    * func.coalesce(IngredientUnit.multiplier_to_base, 1)
             ),
         }
+
+        sort_column = SORT_COLUMNS.get(sort_by) if sort_by else None
+
         query = (
             select(
                 Ingredient,
@@ -164,10 +167,19 @@ class IngredientCRUD:
         )
 
         # Filters
-        if name:
-            pattern = f"%{name}%"
-            query = query.where(Ingredient.name.ilike(pattern))
-            count_query = count_query.where(Ingredient.name.ilike(pattern))
+        if name and name.strip():
+            search_filter, ranking = smart_search(
+                Ingredient.name,
+                name,
+            )
+            count_query = count_query.where(search_filter)
+            query = query.where(search_filter)
+
+            if sort_column is None:
+                query = query.order_by(
+                    ranking.desc(),
+                    Ingredient.name.asc(),
+                )
 
         if ingredient_type_id:
             query = query.where(Ingredient.ref_ingredient_type_id == ingredient_type_id)
@@ -182,7 +194,6 @@ class IngredientCRUD:
                 ingredient_quantity_left_subquery.c.quantity_left >= min_stock
             )
         # Order
-        sort_column = SORT_COLUMNS.get(sort_by) if sort_by else None
 
         if sort_column is not None:
             if sort_direction.lower() == "desc":
@@ -226,19 +237,25 @@ class IngredientCRUD:
         )
 
     async def select_type_search(
-        self,
-        db: AsyncSession,
-        name: str | None = None,
+            self,
+            db: AsyncSession,
+            name: str | None = None,
     ) -> list[IngredientType]:
         query = select(IngredientType).where(IngredientType.state > 0)
 
         # Filters
-        if name:
-            pattern = f"%{name}%"
-            query = query.where(IngredientType.name.ilike(pattern))
+        if name and name.strip():
+            search_filter, ranking = smart_search(
+                IngredientType.name,
+                name,
+            )
 
-        # Order
-        query = query.order_by(IngredientType.name)
+            query = query.where(search_filter).order_by(
+                ranking.desc(),
+                IngredientType.name.asc(),
+            )
+        else:
+            query = query.order_by(IngredientType.name.asc())
 
         # Execute
         result = await db.execute(query)
@@ -246,16 +263,23 @@ class IngredientCRUD:
         return list(result.scalars().all())
 
     async def select_unit_search(
-        self,
-        db: AsyncSession,
-        name: str | None = None,
+            self,
+            db: AsyncSession,
+            name: str | None = None,
     ) -> list[IngredientUnit]:
         query = select(IngredientUnit).where(IngredientUnit.state > 0)
 
         # Filters
-        if name:
-            pattern = f"%{name}%"
-            query = query.where(IngredientUnit.name.ilike(pattern))
+        if name and name.strip():
+            search_filter, ranking = smart_search(
+                IngredientUnit.name,
+                name,
+            )
+
+            query = query.where(search_filter).order_by(
+                ranking.desc(),
+                IngredientUnit.name.asc(),
+            )
 
         # Order
         query = query.order_by(IngredientUnit.multiplier_to_base)
@@ -266,11 +290,11 @@ class IngredientCRUD:
         return list(result.scalars().all())
 
     async def select_search(
-        self,
-        db: AsyncSession,
-        name: str | None = None,
-        offset: int = 0,
-        limit: int = 10,
+            self,
+            db: AsyncSession,
+            name: str | None = None,
+            offset: int = 0,
+            limit: int = 10,
     ) -> list[IngredientBase]:
 
         query = (
@@ -309,7 +333,7 @@ class IngredientCRUD:
         ]
 
     async def update(
-        self, db: AsyncSession, data: IngredientUpdateData
+            self, db: AsyncSession, data: IngredientUpdateData
     ) -> IngredientRead | None:
         """
         Update ingredients core fields

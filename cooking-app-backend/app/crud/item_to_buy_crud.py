@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.crud.general_crud import smart_search
 from app.models import IngredientUnit
 from app.models.ingredient import Ingredient
 from app.models.item_category import ItemCategory
@@ -226,10 +227,14 @@ class ItemToBuyCRUD:
         # Filters
         query = query.where(ItemToBuy.ref_household_id == household_id)
         count_query = count_query.where(ItemToBuy.ref_household_id == household_id)
-        if name:
-            pattern = f"%{name}%"
-            query = query.where(ItemToBuy.name.ilike(pattern))
-            count_query = count_query.where(ItemToBuy.name.ilike(pattern))
+
+        if name and name.strip():
+            search_filter, ranking = smart_search(
+                ItemToBuy.name,
+                name
+            )
+            count_query = count_query.where(search_filter)
+            query = query.where(search_filter)
 
         if ingredient_id:
             query = query.where(ItemToBuy.ref_ingredient_id == ingredient_id)

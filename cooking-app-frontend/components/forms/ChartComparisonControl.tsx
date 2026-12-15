@@ -1,7 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ArrowRight, GitCompareArrows } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  GitCompareArrows,
+} from "lucide-react";
 
 import { formatDate } from "@/lib/utils";
 
@@ -34,6 +41,47 @@ export default function ChartComparisonControls({
 }: ChartComparisonControlsProps) {
   const t = useTranslations("Stats");
 
+  // Shifts to the previous or next full calendar week (Monday - Sunday)
+  const handleShiftWeek = (direction: -1 | 1) => {
+    const base = new Date(comparisonStartDate);
+    const dayOfWeek = base.getDay();
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+
+    const nextStart = new Date(
+      base.getFullYear(),
+      base.getMonth(),
+      base.getDate() + diffToMonday + direction * 7,
+    );
+    const nextEnd = new Date(
+      nextStart.getFullYear(),
+      nextStart.getMonth(),
+      nextStart.getDate() + 6,
+    );
+
+    onComparisonStartDateChange(nextStart);
+    onComparisonEndDateChange(nextEnd);
+  };
+
+  // Shifts to the previous or next full calendar month (1st - Last Day)
+  const handleShiftMonth = (direction: -1 | 1) => {
+    const nextStart = new Date(
+      comparisonStartDate.getFullYear(),
+      comparisonStartDate.getMonth() + direction,
+      1,
+    );
+    const nextEnd = new Date(
+      nextStart.getFullYear(),
+      nextStart.getMonth() + 1,
+      0,
+    );
+
+    onComparisonStartDateChange(nextStart);
+    onComparisonEndDateChange(nextEnd);
+  };
+
+  const navBtnClass =
+    "flex items-center justify-center rounded-md border border-blue-300/20 bg-blue-950/40 p-1.5 text-blue-200 transition hover:border-blue-400/60 hover:bg-blue-900/50 hover:text-white focus:border-blue-400/60 focus:outline-none";
+
   return (
     <div
       className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 transition-colors ${
@@ -62,8 +110,30 @@ export default function ChartComparisonControls({
         <>
           <div className="h-5 w-px bg-blue-400/20" />
 
-          {/* Date range */}
+          {/* Date range + Quick Navigation */}
           <div className="flex flex-wrap items-center gap-1.5">
+            {/* Previous Month / Previous Week */}
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => handleShiftMonth(-1)}
+                title={t("dateFilters.previousMonth")}
+                aria-label={t("dateFilters.previousMonth")}
+                className={navBtnClass}
+              >
+                <ChevronsLeft size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleShiftWeek(-1)}
+                title={t("dateFilters.previousWeek")}
+                aria-label={t("dateFilters.previousWeek")}
+                className={navBtnClass}
+              >
+                <ChevronLeft size={14} />
+              </button>
+            </div>
+
             <label className="sr-only" htmlFor={startInputId}>
               {t("comparison.startDate")}
             </label>
@@ -105,6 +175,28 @@ export default function ChartComparisonControls({
               }}
               className="min-w-0 rounded-md border border-blue-300/20 bg-blue-950/40 px-2 py-1.5 text-xs text-blue-100 outline-none focus:border-blue-400/60"
             />
+
+            {/* Next Week / Next Month */}
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => handleShiftWeek(1)}
+                title={t("dateFilters.nextWeek")}
+                aria-label={t("dateFilters.nextWeek")}
+                className={navBtnClass}
+              >
+                <ChevronRight size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleShiftMonth(1)}
+                title={t("dateFilters.nextMonth")}
+                aria-label={t("dateFilters.nextMonth")}
+                className={navBtnClass}
+              >
+                <ChevronsRight size={14} />
+              </button>
+            </div>
           </div>
 
           {/* Match previous length */}

@@ -378,7 +378,11 @@
       "specificMonth": "Specific month",
       "custom": "Custom interval",
       "startDate": "Start date",
-      "endDate": "End date"
+      "endDate": "End date",
+      "previousMonth": "Previous month",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "nextMonth": "Next month"
     },
     "comparison": {
       "comparisonOn": "Comparison on",

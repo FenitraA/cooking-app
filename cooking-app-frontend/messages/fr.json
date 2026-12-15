@@ -376,7 +376,11 @@
       "specificMonth": "Mois spécifique",
       "custom": "Intervalle personnalisé",
       "startDate": "Date de début",
-      "endDate": "Date de fin"
+      "endDate": "Date de fin",
+      "previousMonth": "Mois précedent",
+      "previousWeek": "Semaine précedente",
+      "nextWeek": "Semaine prochaine",
+      "nextMonth": "Mois prochain"
     },
     "comparison": {
       "comparisonOn": "Comparaison activée",

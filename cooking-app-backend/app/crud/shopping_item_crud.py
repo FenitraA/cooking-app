@@ -140,7 +140,10 @@ class ShoppingItemCRUD:
                 name
             )
             count_query = count_query.where(search_filter)
-            query = query.where(search_filter)
+            query = query.where(search_filter).order_by(
+                ranking.desc(),
+                ShoppingItem.name.asc(),
+            )
 
         if ingredient_id:
             query = query.where(ShoppingItem.ref_ingredient_id == ingredient_id)

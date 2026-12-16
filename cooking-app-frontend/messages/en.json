@@ -74,9 +74,9 @@
     "recipesCreate": "Create Recipe",
     "meals": "Meals",
     "planning": "Planning",
-    "shopping": "Shopping",
+    "shopping": "Shopping history",
     "shoppingItem": "Shopping items",
-    "itemToBuy": "Items to buy",
+    "itemToBuy": "Buy an item",
     "stats": "Statistics"
   },
   "User": {

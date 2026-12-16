@@ -34,7 +34,7 @@ export default function IngredientChoice({
   function addItem() {
     if (!selectedIngredient) return;
 
-    if (!quantity ||  Number(quantity) <=0)
+    if (!quantity || Number(quantity) <= 0)
       return setError(translations("errors.requiredQuantity"));
     const exists = values.some(
       (item) => item.refIngredientId === selectedIngredient.id,
@@ -100,7 +100,7 @@ export default function IngredientChoice({
             onChange={(v) => setQuantityPerServing(v)}
             placeholder={translations("fields.quantityPerServing")}
           />
-          
+
           <div className="bg-white/10 border border-white/20 rounded-lg h-10 w-10 flex items-center justify-center text-gray-300 text-sm">
             {selectedIngredient?.unit}
           </div>
@@ -116,40 +116,27 @@ export default function IngredientChoice({
       </div>
 
       {values.length > 0 && (
-        <div className="mt-3 space-y-2 pt-4 border-t border-white/20 pb-6 flex flex-col max-h-[40vh] overflow-auto">
+        <div className="mt-3 space-y-2.5 pt-4 border-t border-white/15 pb-4 flex flex-col max-h-[40vh] overflow-y-auto pr-1">
           {values.map((item) => (
             <div
               key={item.refIngredientId}
-              className="flex items-center gap-4 justify-between border-l-4 border-white/20 bg-white/10 p-3 w-full"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 w-full transition-all duration-200 hover:border-custom-sand-dune/30 hover:bg-white/8"
             >
-              <div
-                className="
-                  flex
-                  flex-col
-                  sm:flex-row
-                  sm:justify-between
-                  gap-2
-                  flex-1
-                "
-              >
-                <div className="font-semibold text-gray-300 bg-wh">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-4 flex-1 min-w-0">
+                <div className="font-semibold text-sm text-gray-100 truncate">
                   {item.ingredientName}
                 </div>
-                <div className="text-sm text-custom-sand-dune">
-                  {formatNumber(item.quantity)}{" "}
-                  {item.ingredientUnit}
+                <div className="text-xs font-medium text-custom-sand-dune shrink-0">
+                  {formatNumber(item.quantity)} {item.ingredientUnit}
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => removeItem(item)}
-                className="cursor-pointer"
+                className="p-1.5 rounded-lg text-gray-500 hover:text-custom-button-red hover:bg-red-500/10 transition-colors shrink-0 cursor-pointer"
               >
-                <SquareX
-                  size={18}
-                  className="text-custom-button-red hover:text-red-300"
-                />
+                <SquareX size={17} />
               </button>
             </div>
           ))}

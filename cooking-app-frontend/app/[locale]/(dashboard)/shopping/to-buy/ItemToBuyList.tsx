@@ -392,6 +392,7 @@ export default function ItemToBuyListPage({
 
   const isBusy = isGathering || batchDeleteLoading;
   const fallbackUnit = generalTranslations("unitPiece");
+  const hasSelection = selectedIds.size > 0;
 
   return (
     <div className="rounded-xl border w-full mx-auto min-h-full bg-white/10 py-4 px-3 sm:px-6 shadow-hard-br space-y-6">
@@ -432,30 +433,90 @@ export default function ItemToBuyListPage({
           </div>
         )}
 
-        {/* Select All Bar */}
-        <div className="relative flex flex-wrap items-center justify-between gap-5 px-3 py-2 bg-white/5 rounded-lg border border-white/10 text-sm text-gray-300">
-          <div
-            onClick={toggleSelectAll}
-            className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer"
-          >
-            {isAllSelected ? (
-              <CheckSquare className="w-5 h-5 text-custom-sand-dune" />
-            ) : (
-              <Square className="w-5 h-5" />
+        {/* Unified Select All & Register Shopping Bar */}
+        <div
+          className={`
+            flex flex-col xl:flex-row xl:items-center justify-between gap-3 xl:gap-4 px-3 py-2.5 rounded-xl border text-sm text-gray-200 transition-colors
+            ${
+              hasSelection
+                ? "bg-white/10 border-custom-sand-dune/70 shadow-sm"
+                : "bg-white/5 border-white/10"
+            }
+          `}
+        >
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={toggleSelectAll}
+              className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors cursor-pointer"
+            >
+              {isAllSelected ? (
+                <CheckSquare className="w-5 h-5 text-custom-sand-dune shrink-0" />
+              ) : (
+                <Square className="w-5 h-5 shrink-0" />
+              )}
+              <span>
+                {isAllSelected
+                  ? generalTranslations("actions.deselectAll")
+                  : generalTranslations("actions.selectAll")}
+              </span>
+            </button>
+
+            {hasSelection && (
+              <div className="flex items-center gap-3 sm:pl-3 sm:border-l sm:border-white/15">
+                <span className="text-xs text-custom-sand-dune font-medium whitespace-nowrap">
+                  {selectedSummary.count} {generalTranslations("itemsSelected")}
+                </span>
+                <span className="text-custom-money-green font-semibold text-sm whitespace-nowrap">
+                  {formatNumberToCurrency(selectedSummary.totalCost)}
+                </span>
+              </div>
             )}
-            <span>
-              {isAllSelected
-                ? generalTranslations("actions.deselectAll")
-                : generalTranslations("actions.selectAll")}
-            </span>
           </div>
 
-          <div className="flex items-center justify-between gap-3 flex-1">
-            {selectedIds.size > 0 && (
-              <>
-                <span className="text-xs text-custom-sand-dune font-medium">
-                  {selectedIds.size} {generalTranslations("itemsSelected")}
-                </span>
+          {hasSelection && (
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full xl:w-auto flex-1 xl:justify-end">
+              <div className="w-full sm:max-w-xs flex-1">
+                <Field
+                  id="description"
+                  className="w-full"
+                  value={shopping.description}
+                  onChange={(v) =>
+                    setShopping((p) => ({ ...p, description: v }))
+                  }
+                  placeholder={translations("fields.description")}
+                />
+              </div>
+
+              <div className="w-full sm:w-40 shrink-0">
+                <Field
+                  id="shoppingDate"
+                  className="w-full"
+                  type="date"
+                  value={shopping.shoppingDate}
+                  onChange={(v) =>
+                    setShopping((p) => ({ ...p, shoppingDate: v }))
+                  }
+                />
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={handleSubmit}
+                  className="flex items-center justify-center h-9 flex-1 sm:flex-initial px-4 bg-custom-sand-dune text-gray-900 font-semibold rounded-lg hover:bg-opacity-90 transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  {isGathering ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <ShoppingCart className="w-4 h-4" />
+                  )}
+                  <span className="ml-2 text-xs whitespace-nowrap">
+                    {translations("actions.registerShopping")}
+                  </span>
+                </button>
+
                 <button
                   type="button"
                   disabled={isBusy}
@@ -463,16 +524,14 @@ export default function ItemToBuyListPage({
                     setDeleteMode("batch");
                     setOpenDeleteModal(true);
                   }}
-                  className="flex items-center justify-center h-9 px-3 border border-custom-button-red/60 bg-red-500/10 text-custom-button-red font-semibold rounded-lg hover:bg-red-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                  aria-label={generalTranslations("actions.deleteSelected")}
+                  className="flex items-center justify-center h-9 w-9 border border-custom-button-red/60 bg-red-500/10 text-custom-button-red font-semibold rounded-lg hover:bg-red-500/20 transition-all disabled:opacity-50 cursor-pointer shrink-0"
                 >
-                  <Trash2 className="w-5 h-5" />
-                  {/* <span className="ml-1.5 text-xs sm:text-sm">
-                    {generalTranslations("actions.deleteSelected")}
-                  </span> */}
+                  <Trash2 className="w-4 h-4" />
                 </button>
-              </>
-            )}
-          </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Item List */}
@@ -671,63 +730,6 @@ export default function ItemToBuyListPage({
             );
           })}
         </div>
-
-        {/* Floating / Bottom Selection Action Bar */}
-        {selectedIds.size > 0 && (
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between p-3 sm:p-4 bg-white/10 border border-custom-sand-dune rounded-xl text-gray-200 gap-4 xl:gap-6 mt-2 shadow-lg">
-            <div className="flex flex-row xl:flex-col justify-between xl:justify-start items-center xl:items-start text-sm shrink-0">
-              <span className="text-white">
-                {selectedSummary.count} {generalTranslations("itemsSelected")}
-              </span>
-              <span className="text-custom-money-green font-semibold text-lg xl:text-base">
-                {formatNumberToCurrency(selectedSummary.totalCost)}
-              </span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full xl:w-auto flex-1">
-              <div className="w-full flex-1">
-                <Field
-                  id="description"
-                  className="w-full"
-                  value={shopping.description}
-                  onChange={(v) =>
-                    setShopping((p) => ({ ...p, description: v }))
-                  }
-                  placeholder={translations("fields.description")}
-                />
-              </div>
-              <div className="w-full sm:w-40 shrink-0">
-                <Field
-                  id="shoppingDate"
-                  className="w-full"
-                  type="date"
-                  value={shopping.shoppingDate}
-                  onChange={(v) =>
-                    setShopping((p) => ({ ...p, shoppingDate: v }))
-                  }
-                />
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={handleSubmit}
-                  className="flex items-center justify-center h-10 w-full sm:w-auto px-5 bg-custom-sand-dune text-gray-900 font-semibold rounded-lg hover:bg-opacity-90 transition-all disabled:opacity-50 cursor-pointer"
-                >
-                  {isGathering ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <ShoppingCart className="w-4 h-4" />
-                  )}
-                  <span className="ml-2 text-xs sm:text-sm">
-                    {translations("actions.registerShopping")}
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         <div className="relative flex flex-row justify-center bg-white/10 border p-2 rounded-xl border-white/20 overflow-auto shadow-hard-br">
           <div className="flex overflow-x-auto min-w-0 max-w-full pb-1">

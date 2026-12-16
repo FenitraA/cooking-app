@@ -11,8 +11,7 @@ import {
   Minimize,
   Notebook,
   NotebookPen,
-  PackagePlus,
-  ShoppingBag,
+  PackageCheck,
   ShoppingCart,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -31,8 +30,8 @@ export default function Sidebar({
     { href: "/recipe/list", label: t("recipesList"), icon: Notebook },
     { href: "/recipe/meal", label: t("meals"), icon: CookingPot },
     { href: "/planning", label: t("planning"), icon: CalendarDays },
-    { href: "/shopping", label: t("shopping"), icon: ShoppingCart },
-    { href: "/shopping/to-buy", label: t("itemToBuy"), icon:  PackagePlus},
+    { href: "/shopping", label: t("shopping"), icon: PackageCheck },
+    { href: "/shopping/to-buy", label: t("itemToBuy"), icon:  ShoppingCart},
     { href: "/stats", label: t("stats"), icon:  ChartNoAxesCombined},
   ];
 

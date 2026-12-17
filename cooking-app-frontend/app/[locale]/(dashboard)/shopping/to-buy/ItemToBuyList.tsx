@@ -593,11 +593,9 @@ export default function ItemToBuyListPage({
 
                     <div className="min-w-0">
                       <h3 className="font-semibold text-sm text-gray-100 truncate">
-                        {item.itemToBuy.name}
+                        {item.itemToBuy.name} <span className="text-xs text-gray-500" >({item.ingredientUnit ?? fallbackUnit})</span>
                       </h3>
-                      <p className="text-[11px] text-gray-500">
-                        {item.ingredientUnit ?? fallbackUnit}
-                      </p>
+                      <p className="text-[11px] text-gray-500">{item.itemCategory.name}</p>
                     </div>
                   </div>
 

@@ -273,7 +273,7 @@ export default function ShoppingItemListPage() {
                       {item.shoppingItem.name}
                     </h3>
                     <p className="text-sm font-bold text-gray-500">
-                      {formatDateFRNoTime(item.shoppingDate)}
+                      {formatDateFRNoTime(item.shoppingDate)} - {item.itemCategory.name}
                     </p>
                   </div>
                 </div>

@@ -13,7 +13,12 @@ import {
   fetchIngredientItemCategory,
   fetchItemCategories,
 } from "@/lib/shopping/api";
-import { getIngredientName, getItemCategoryName } from "@/lib/utils";
+import {
+  formatNumber,
+  formatNumberToCurrency,
+  getIngredientName,
+  getItemCategoryName,
+} from "@/lib/utils";
 import { fetchIngredientByName } from "@/lib/ingredient/api";
 
 export default function ItemToBuyCreatePage({
@@ -48,8 +53,8 @@ export default function ItemToBuyCreatePage({
   const [ingredientCategory, setIngredientCategory] =
     useState<ItemCategoryBase | null>(null);
 
-  const currentUnit = selectedIngredient?.unit ?? generalTranslations("unitPiece");
-  
+  const currentUnit =
+    selectedIngredient?.unit ?? generalTranslations("unitPiece");
 
   useEffect(() => {
     const loadIngredientCategory = async () => {
@@ -201,18 +206,30 @@ export default function ItemToBuyCreatePage({
               isDisabled
             />
           </div>
-          <Field
-            id="estimatedUnitPrice"
-            className="w-full"
-            type="decimal"
-            label={translations("fields.estimatedUnitPrice")}
-            value={String(itemToBuy.estimatedUnitPrice ?? "")}
-            onChange={(v) =>
-              setItemToBuy((p) => ({ ...p, estimatedUnitPrice: v }))
-            }
-            error={errors.estimatedUnitPrice}
-            placeholder={translations("fields.estimatedUnitPrice")}
-          />
+          <div className="w-full space-y-1">
+            <Field
+              id="estimatedUnitPrice"
+              className="w-full"
+              type="decimal"
+              label={translations("fields.estimatedUnitPrice")}
+              value={String(itemToBuy.estimatedUnitPrice ?? "")}
+              onChange={(v) =>
+                setItemToBuy((p) => ({ ...p, estimatedUnitPrice: v }))
+              }
+              error={errors.estimatedUnitPrice}
+              placeholder={translations("fields.estimatedUnitPrice")}
+            />
+
+            <p className="px-1 text-xs text-white/50">
+              {generalTranslations("labels.total")}:{" "}
+              <span className="font-semibold text-custom-sand-dune">
+                {formatNumberToCurrency(
+                  (Number(itemToBuy.estimatedUnitPrice) || 0) *
+                    (Number(itemToBuy.unitsToBuy) || 0),
+                )}
+              </span>
+            </p>
+          </div>
           <GeneralAutocomplete<ItemCategoryBase>
             label={translations("fields.itemCategory")}
             translationsKey="ItemCategory"

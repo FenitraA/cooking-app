@@ -16,6 +16,7 @@
     "deleteConfirmationTitle": "Confirmer la suppression",
     "deleteConfirmationMessage": "Êtes-vous sûr de vouloir supprimer cet élément ?",
     "deleteBatchConfirmationMessage": "Êtes-vous sûr de vouloir supprimer les éléments sélectionnés ?",
+    "noResults": "Aucun résultat trouvé",
     "add": "Ajouter",
     "unitPiece": "pc",
     "deleting": "Suppression...",
@@ -405,8 +406,8 @@
       "comparisonPeriod": "Période de comparaison"
     }
   },
-    "Errors": {
-        "UNEXPECTED_ERROR" : "Une erreur inattendue s'est produite",
-        "NOT_ENOUGH_STOCK": "Stock insuffisant pour {ingredient}. Quantité manquante : {quantity} {unit}."
-    }
+  "Errors": {
+    "UNEXPECTED_ERROR": "Une erreur inattendue s'est produite",
+    "NOT_ENOUGH_STOCK": "Stock insuffisant pour {ingredient}. Quantité manquante : {quantity} {unit}."
+  }
 }

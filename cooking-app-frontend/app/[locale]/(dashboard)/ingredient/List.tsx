@@ -301,7 +301,7 @@ export default function IngredientListPage({
         </div>
         <div className="relative flex-1 bg-white/10 border border-white/20 p-2 rounded-xl shadow-hard-br mb-3">
           {loading && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-xl">
+            <div className="sticky min-h-full inset-0 z-10 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-xl">
               <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-300 border-t-gray-800" />
             </div>
           )}

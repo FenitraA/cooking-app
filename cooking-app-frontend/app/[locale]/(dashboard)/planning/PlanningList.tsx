@@ -266,7 +266,7 @@ export default function PlanningList({
       </div>
       <div className="overflow-y-auto relative h-[60vh] lg:min-h-130 sm:px-5 pb-5 border-t-2 pt-2 border-white/20">
         {loading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-black/40 backdrop-blur-sm">
+          <div className="sticky min-h-full inset-0 z-10 flex items-center justify-center rounded-xl bg-black/40 backdrop-blur-sm">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-300 border-t-gray-800" />
           </div>
         )}

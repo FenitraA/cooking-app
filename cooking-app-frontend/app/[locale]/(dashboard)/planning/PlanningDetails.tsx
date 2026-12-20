@@ -159,7 +159,7 @@ export default function PlanningDetails({
   return (
     <div className="flex flex-row relative rounded-xl h-auto gap-4">
       {loading && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-xl">
+        <div className="sticky min-h-full inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-xl">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-300 border-t-gray-800" />
         </div>
       )}

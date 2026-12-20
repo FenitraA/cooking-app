@@ -178,7 +178,7 @@ export default function ShoppingHistoryPage() {
 
         <div className="relative flex flex-col gap-4 overflow-y-auto h-[60vh] lg:h-150">
           {loading && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-xl">
+            <div className="sticky min-h-full inset-0 z-10 flex items-center justify-center bg-black/40 backdrop-blur-sm rounded-xl">
               <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-300 border-t-gray-800" />
             </div>
           )}

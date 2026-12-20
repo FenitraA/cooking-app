@@ -20,6 +20,7 @@ import {
   getItemCategoryName,
 } from "@/lib/utils";
 import { fetchIngredientByName } from "@/lib/ingredient/api";
+import { useFormPersistence } from "@/app/hooks/useFormPersistence";
 
 export default function ItemToBuyCreatePage({
   onCreated,
@@ -29,7 +30,20 @@ export default function ItemToBuyCreatePage({
   const router = useRouter();
   const translations = useTranslations("ItemToBuy");
   const generalTranslations = useTranslations("General");
-  const [itemToBuy, setItemToBuy] = useState<ItemToBuyBase>({
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const [ingredientCategory, setIngredientCategory] =
+    useState<ItemCategoryBase | null>(null);
+
+  const {
+    value: itemToBuy,
+    setValue: setItemToBuy,
+    clearDraft: clearItemToBuyDraft,
+    isLoaded: itemLoaded,
+  } = useFormPersistence<ItemToBuyBase>("item-to-buy-create", {
     id: "",
     name: "",
     description: "",
@@ -40,18 +54,28 @@ export default function ItemToBuyCreatePage({
     refItemCategoryId: "",
     refHouseholdId: "",
   });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
 
-  const [selectedItemCategory, setSelectedItemCategory] =
-    useState<ItemCategoryBase | null>(null);
+  const {
+    value: selectedIngredient,
+    setValue: setSelectedIngredient,
+    clearDraft: clearIngredientDraft,
+    isLoaded: ingredientLoaded,
+  } = useFormPersistence<IngredientBase | null>(
+    "item-to-buy-selected-ingredient",
+    null,
+  );
 
-  const [selectedIngredient, setSelectedIngredient] =
-    useState<IngredientBase | null>(null);
-  const [ingredientCategory, setIngredientCategory] =
-    useState<ItemCategoryBase | null>(null);
+  const {
+    value: selectedItemCategory,
+    setValue: setSelectedItemCategory,
+    clearDraft: clearCategoryDraft,
+    isLoaded: categoryLoaded,
+  } = useFormPersistence<ItemCategoryBase | null>(
+    "item-to-buy-selected-category",
+    null,
+  );
+
+  const isDraftLoaded = itemLoaded && ingredientLoaded && categoryLoaded;
 
   const currentUnit =
     selectedIngredient?.unit ?? generalTranslations("unitPiece");
@@ -98,21 +122,11 @@ export default function ItemToBuyCreatePage({
     try {
       await createItemToBuy(itemToBuy);
 
+      clearItemToBuyDraft();
+      clearIngredientDraft();
+      clearCategoryDraft();
+
       setSuccess(translations("success.created"));
-      setItemToBuy((v) => ({
-        ...v,
-        id: "",
-        name: "",
-        description: "",
-        estimatedUnitPrice: "0",
-        unitsToBuy: "0",
-        refIngredientId: null,
-        refShoppingItemId: null,
-        refItemCategoryId: "",
-        refHouseholdId: "",
-      }));
-      setSelectedIngredient(null);
-      setSelectedItemCategory(null);
       onCreated?.();
     } catch (e: unknown) {
       if (e instanceof UnauthorizedError) {
@@ -126,6 +140,15 @@ export default function ItemToBuyCreatePage({
       setSubmitting(false);
     }
   }
+
+  if (!isDraftLoaded) {
+    return (
+      <div className="flex w-full min-h-full flex-col items-center justify-center rounded-xl border border-white/10 bg-white/10 py-12 px-6 shadow-hard-br">
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-custom-sand-dune/20 border-t-custom-sand-dune" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col rounded-xl border w-full mx-auto min-h-full bg-white/10 py-4 px-6 shadow-hard-br space-y-6">
       <header className="relative mb-4 mx-1 flex items-center justify-center rounded-xl border border-custom-sand-dune/30 bg-custom-sand-dune/5 px-6 py-3 shadow-sm">

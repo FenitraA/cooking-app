@@ -14,6 +14,7 @@ import { RecipeBase } from "@/lib/recipe/types";
 import MultipleDateField from "@/components/forms/MultipleDateField";
 import { toPythonCompatibleDate } from "@/lib/planning/services";
 import { logger } from "@/lib/logger";
+import { useFormPersistence } from "@/app/hooks/useFormPersistence";
 
 export default function CreatePlanning({
   onCreated,
@@ -24,7 +25,12 @@ export default function CreatePlanning({
   const translations = useTranslations("Planning");
   const generalTranslations = useTranslations("General");
 
-  const [planningRecipe, setPlanningRecipe] = useState<PlanningRecipeCreate>({
+  const {
+    value: planningRecipe,
+    setValue: setPlanningRecipe,
+    clearDraft: clearPlanningRecipe,
+    isLoaded: itemLoaded,
+  } = useFormPersistence<PlanningRecipeCreate>("planning-create", {
     id: "",
     refRecipeId: "",
     refHouseholdId: "",
@@ -34,13 +40,25 @@ export default function CreatePlanning({
     nbServing: "0",
     planningDates: [],
   });
+  const {
+    value: planningDates,
+    setValue: setPlanningDates,
+    clearDraft: clearPlanningDates,
+    isLoaded: planningDateLoaded,
+  } = useFormPersistence<Date[]>("planning-dates", []);
 
-  const [planningDates, setPlanningDates] = useState<Date[]>([]);
+  const {
+    value: selectedRecipe,
+    setValue: setSelectedRecipe,
+    clearDraft: clearSelectedRecipe,
+    isLoaded: selectedRecipeLoaded,
+  } = useFormPersistence<RecipeBase | null>("planning-selected-recipe", null);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedRecipe, setSelectedRecipe] = useState<RecipeBase | null>(null);
+  const isDraftLoaded =
+    itemLoaded && planningDateLoaded && selectedRecipeLoaded;
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -55,19 +73,12 @@ export default function CreatePlanning({
     setSubmitting(true);
 
     try {
-      logger.info("Planning recipe",planningRecipe);
+      logger.info("Planning recipe", planningRecipe);
       await createPlanningRecipe(planningRecipe);
 
-      setPlanningRecipe((v) => ({
-        ...v,
-        id: "",
-        refRecipeId: "",
-        refHouseholdId: "",
-        nbServing: "0",
-        state: 1,
-      }));
-      setSelectedRecipe(null);
-      setPlanningDates([]);
+      clearPlanningRecipe();
+      clearSelectedRecipe();
+      clearPlanningDates();
       onCreated?.();
     } catch (e: unknown) {
       if (e instanceof UnauthorizedError) {
@@ -82,6 +93,14 @@ export default function CreatePlanning({
     }
   }
 
+  if (!isDraftLoaded) {
+    return (
+      <div className="flex w-full min-h-full flex-col items-center justify-center rounded-xl border border-white/10 bg-white/10 py-12 px-6 shadow-hard-br">
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-custom-sand-dune/20 border-t-custom-sand-dune" />
+      </div>
+    );
+  }
+  
   return (
     <div className="flex flex-col rounded-xl border w-full mx-auto min-h-full bg-white/10 py-4 px-6 shadow-hard-br space-y-6">
       <header className="relative mx-1 flex items-center justify-center rounded-xl border border-custom-sand-dune/30 bg-custom-sand-dune/5 px-6 py-3 shadow-sm">

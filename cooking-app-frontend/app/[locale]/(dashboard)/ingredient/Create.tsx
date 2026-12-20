@@ -26,6 +26,8 @@ import {
 import GeneralAutocomplete from "@/components/forms/GeneralAutocomplete";
 import SafeImage from "@/components/forms/SafeImage";
 import { getTranslatedError } from "@/lib/central-message";
+import { useFormPersistence } from "@/app/hooks/useFormPersistence";
+import { useImagePersistence } from "@/app/hooks/useImagePersistence";
 
 export default function IngredientCreatePage({
   onCreated,
@@ -36,7 +38,12 @@ export default function IngredientCreatePage({
   const translations = useTranslations("Ingredient");
   const generalTranslations = useTranslations("General");
 
-  const [ingredient, setIngredient] = useState<IngredientBase>({
+  const {
+    value: ingredient,
+    setValue: setIngredient,
+    clearDraft: clearRecipe,
+    isLoaded: itemLoaded,
+  } = useFormPersistence<IngredientBase>("ingredient-create", {
     id: "",
     name: "",
     refIngredientUnitId: "",
@@ -46,18 +53,41 @@ export default function IngredientCreatePage({
     storageKey: null,
   });
 
+  const {
+    image,
+    saveImage,
+    clearImage,
+    isLoaded: imageLoaded,
+  } = useImagePersistence("ingredient-create-image");
+
+
+  const {
+    value: selectedIngredientType,
+    setValue: setSelectedIngredientType,
+    clearDraft: clearSelectedIngredientType,
+    isLoaded: selectedIngredientTypeLoaded,
+  } = useFormPersistence<IngredientTypeBase | null>(
+    "ingredient-selected-type",
+    null,
+  );
+
+  const {
+    value: selectedIngredientUnit,
+    setValue: setSelectedIngredientUnit,
+    clearDraft: clearSelectedIngredientUnit,
+    isLoaded: selectedIngredientUnitLoaded,
+  } = useFormPersistence<IngredientUnitBase | null>(
+    "ingredient-selected-unit",
+    null,
+  );
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+
+  const isDraftLoaded = itemLoaded && imageLoaded && selectedIngredientTypeLoaded && selectedIngredientUnitLoaded;
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const [image, setImage] = useState<File | null>(null);
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
-
-  const [selectedIngredientType, setSelectedIngredientType] =
-    useState<IngredientTypeBase | null>(null);
-
-  const [selectedIngredientUnit, setSelectedIngredientUnit] =
-    useState<IngredientUnitBase | null>(null);
   useEffect(() => {
     const urls = image ? [URL.createObjectURL(image)] : [];
     setImagePreviews(urls);
@@ -67,17 +97,18 @@ export default function IngredientCreatePage({
     };
   }, [image]);
 
-  function onPickImages(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    if (files.length === 0) return;
+  async function onPickImages(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
 
-    setImage(files[0] || null);
+    if (file) {
+      await saveImage(file);
+    }
 
     e.target.value = "";
   }
 
-  function removeImage() {
-    setImage(null);
+  async function removeImage() {
+    await clearImage();
   }
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -119,17 +150,9 @@ export default function IngredientCreatePage({
         await setIngredientImage(imageBody);
       }
 
+      clearRecipe();
+      await clearImage();
       setSuccess(translations("success.created"));
-      setIngredient((v) => ({
-        ...v,
-        id: "",
-        name: "",
-        unit: "",
-        estimatedPrice: "0",
-        imageUrl: null,
-        storageKey: null,
-      }));
-      setImage(null);
       onCreated?.();
     } catch (e: unknown) {
       if (e instanceof UnauthorizedError) {
@@ -143,6 +166,13 @@ export default function IngredientCreatePage({
     }
   }
 
+  if (!isDraftLoaded) {
+    return (
+      <div className="flex w-full min-h-full flex-col items-center justify-center rounded-xl border border-white/10 bg-white/10 py-12 px-6 shadow-hard-br">
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-custom-sand-dune/20 border-t-custom-sand-dune" />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col rounded-xl border w-full mx-auto min-h-full bg-white/10 py-4 px-6 shadow-hard-br space-y-6">
       <header className="relative mb-4 mx-1 flex items-center justify-center rounded-xl border border-custom-sand-dune/30 bg-custom-sand-dune/5 px-6 py-3 shadow-sm">

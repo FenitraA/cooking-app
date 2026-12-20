@@ -8,6 +8,7 @@ import { createStock, fetchSellers } from "@/lib/ingredient/api";
 import { getSellerName } from "@/lib/utils";
 import GeneralAutocomplete from "@/components/forms/GeneralAutocomplete";
 import { useEffect, useState } from "react";
+import { useFormPersistence } from "@/app/hooks/useFormPersistence";
 
 export default function IngredientStockCreatePage({
   ingredientId,
@@ -20,20 +21,31 @@ export default function IngredientStockCreatePage({
   const translations = useTranslations("Ingredient");
   const generalTranslations = useTranslations("General");
 
-  const [newIngredientStock, setNewIngredientStock] =
-    useState<IngredientStockBase>({
-      id: "",
-      unitCost: "0",
-      quantity: "0",
-      refSellerId: "",
-      refIngredientId: "",
-    });
+  const {
+    value: newIngredientStock,
+    setValue: setNewIngredientStock,
+    clearDraft: clearItem,
+    isLoaded: itemLoaded,
+  } = useFormPersistence<IngredientStockBase>("stock-create", {
+    id: "",
+    unitCost: "0",
+    quantity: "0",
+    refSellerId: "",
+    refIngredientId: "",
+  });
+
+  const {
+    value: selectedSeller,
+    setValue: setSelectedSeller,
+    clearDraft: clearSelectedSeller,
+    isLoaded: selectedSellerLoaded,
+  } = useFormPersistence<SellerBase | null>("stock-selected-seller", null);
+
+  const isDraftLoaded = itemLoaded && selectedSellerLoaded;
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // const [success, setSuccess] = useState<string | null>(null);
-
-  const [selectedSeller, setSelectedSeller] = useState<SellerBase | null>(null);
 
   useEffect(() => {
     setNewIngredientStock((v) => ({ ...v, refIngredientId: ingredientId }));
@@ -66,14 +78,8 @@ export default function IngredientStockCreatePage({
       await createStock(newIngredientStock);
 
       // setSuccess(translations("success.created"));
-      setNewIngredientStock((v) => ({
-        ...v,
-        id: "",
-        unitCost: "0",
-        quantity: "0",
-        refSellerId: "",
-        refIngredientId: ingredientId,
-      }));
+      clearItem();
+      clearSelectedSeller();
       onCreated?.();
     } catch (e: unknown) {
       if (e instanceof UnauthorizedError) {
@@ -88,6 +94,13 @@ export default function IngredientStockCreatePage({
     }
   }
 
+  if (!isDraftLoaded) {
+    return (
+      <div className="flex w-full min-h-full flex-col items-center justify-center rounded-xl border border-white/10 bg-white/10 py-12 px-6 shadow-hard-br">
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-custom-sand-dune/20 border-t-custom-sand-dune" />
+      </div>
+    );
+  }
   return (
     <form onSubmit={handleSubmit} className="p-3 sm:p-6">
       <div className="flex flex-col lg:flex-row flex-1 rounded-xl w-full gap-6">

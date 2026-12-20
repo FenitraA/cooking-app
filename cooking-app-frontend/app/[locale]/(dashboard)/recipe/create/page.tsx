@@ -11,6 +11,8 @@ import SafeImage from "@/components/forms/SafeImage";
 import { RecipeCreate, RecipeImageData } from "@/lib/recipe/types";
 import { createRecipe, setRecipeImage } from "@/lib/recipe/api";
 import IngredientChoice from "../IngredientChoice";
+import { useFormPersistence } from "@/app/hooks/useFormPersistence";
+import { useImagePersistence } from "@/app/hooks/useImagePersistence";
 
 export default function RecipeCreatePage({
   onCreated,
@@ -21,7 +23,12 @@ export default function RecipeCreatePage({
   const translations = useTranslations("Recipe");
   const generalTranslations = useTranslations("General");
 
-  const [recipe, setRecipe] = useState<RecipeCreate>({
+  const {
+    value: recipe,
+    setValue: setRecipe,
+    clearDraft: clearRecipe,
+    isLoaded: itemLoaded,
+  } = useFormPersistence<RecipeCreate>("recipe-create", {
     id: "",
     name: "",
     refHouseholdId: "",
@@ -33,33 +40,43 @@ export default function RecipeCreatePage({
     recipeIngredients: [],
   });
 
+  const {
+    image,
+    saveImage,
+    clearImage,
+    isLoaded: imageLoaded,
+  } = useImagePersistence("recipe-create-image");
+
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+
+  const isDraftLoaded = itemLoaded && imageLoaded;
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const [image, setImage] = useState<File | null>(null);
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
-
   useEffect(() => {
     const urls = image ? [URL.createObjectURL(image)] : [];
+
     setImagePreviews(urls);
 
     return () => {
-      urls.forEach((u) => URL.revokeObjectURL(u));
+      urls.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [image]);
 
-  function onPickImages(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    if (files.length === 0) return;
+  async function onPickImages(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
 
-    setImage(files[0] || null);
+    if (file) {
+      await saveImage(file);
+    }
 
     e.target.value = "";
   }
 
-  function removeImage() {
-    setImage(null);
+  async function removeImage() {
+    await clearImage();
   }
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -102,21 +119,9 @@ export default function RecipeCreatePage({
 
         await setRecipeImage(imageBody);
       }
-
+      clearRecipe();
+      await clearImage();
       setSuccess(translations("success.created"));
-      setRecipe((v) => ({
-        ...v,
-        id: "",
-        name: "",
-        refHouseholdId: "",
-        description: "",
-        estimatedTime: "0",
-        parallelCooking: "1",
-        imageUrl: null,
-        storageKey: null,
-        recipeIngredients: [],
-      }));
-      setImage(null);
       onCreated?.();
     } catch (e: unknown) {
       if (e instanceof UnauthorizedError) {
@@ -131,6 +136,13 @@ export default function RecipeCreatePage({
     }
   }
 
+  if (!isDraftLoaded) {
+    return (
+      <div className="flex w-full min-h-full flex-col items-center justify-center rounded-xl border border-white/10 bg-white/10 py-12 px-6 shadow-hard-br">
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-custom-sand-dune/20 border-t-custom-sand-dune" />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col rounded-xl border w-full mx-auto min-h-full bg-white/10 py-4 px-6 shadow-hard-br space-y-6 mt-6">
       <header className="relative mb-4 mx-1 flex items-center justify-center rounded-xl border border-custom-sand-dune/30 bg-custom-sand-dune/5 px-6 py-3 shadow-sm">
@@ -195,9 +207,7 @@ export default function RecipeCreatePage({
                 type="decimal"
                 label={translations("fields.estimatedTime")}
                 value={String(recipe.estimatedTime ?? "")}
-                onChange={(v) =>
-                  setRecipe((p) => ({ ...p, estimatedTime: v }))
-                }
+                onChange={(v) => setRecipe((p) => ({ ...p, estimatedTime: v }))}
                 placeholder={translations("fields.estimatedTime")}
               />
               <Field

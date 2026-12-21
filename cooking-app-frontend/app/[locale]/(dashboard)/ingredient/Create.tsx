@@ -1,6 +1,6 @@
 "use client";
 import Field from "@/components/forms/Field";
-import { getErrorMessage, UnauthorizedError } from "@/lib/errors";
+import { UnauthorizedError } from "@/lib/errors";
 import { Button } from "flowbite-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -60,7 +60,6 @@ export default function IngredientCreatePage({
     isLoaded: imageLoaded,
   } = useImagePersistence("ingredient-create-image");
 
-
   const {
     value: selectedIngredientType,
     setValue: setSelectedIngredientType,
@@ -82,11 +81,16 @@ export default function IngredientCreatePage({
   );
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
 
-  const isDraftLoaded = itemLoaded && imageLoaded && selectedIngredientTypeLoaded && selectedIngredientUnitLoaded;
+  const isDraftLoaded =
+    itemLoaded &&
+    imageLoaded &&
+    selectedIngredientTypeLoaded &&
+    selectedIngredientUnitLoaded;
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
   useEffect(() => {
     const urls = image ? [URL.createObjectURL(image)] : [];
@@ -115,6 +119,7 @@ export default function IngredientCreatePage({
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    setWarning(null);
 
     if (!ingredient.name.trim())
       return setError(translations("errors.requiredName"));
@@ -128,31 +133,55 @@ export default function IngredientCreatePage({
     setSubmitting(true);
 
     try {
+      // 1. Create the ingredient first
       const created = await createIngredient(ingredient);
       const ingredientId = created.id;
 
+      // 2. Upload the image separately
+      let imageUploadFailed = false;
+
       if (image) {
-        const uploaded = await uploadImagesToCloudinary(
-          [image],
-          `ingredients/${ingredientId}`,
-        );
-        if (uploaded.length === 0) {
-          throw new Error(generalTranslations("errors.uploadError"));
+        try {
+          const uploaded = await uploadImagesToCloudinary(
+            [image],
+            `ingredients/${ingredientId}`,
+          );
+
+          if (uploaded.length === 0) {
+            throw new Error("Image upload failed");
+          }
+
+          const uploadedImage = uploaded[0];
+
+          const imageBody: IngredientImageData = {
+            id: ingredientId,
+            imageUrl: uploadedImage.secureUrl,
+            storageKey: uploadedImage.publicId,
+          };
+
+          await setIngredientImage(imageBody);
+        } catch (imageError) {
+          if (imageError instanceof UnauthorizedError) {
+            throw imageError;
+          }
+
+          imageUploadFailed = true;
         }
-        const uploadedImage = uploaded[0];
-
-        const imageBody: IngredientImageData = {
-          id: ingredientId,
-          imageUrl: uploadedImage.secureUrl,
-          storageKey: uploadedImage.publicId,
-        };
-
-        await setIngredientImage(imageBody);
       }
 
+      // 3. Clear the form after successful ingredient creation
       clearRecipe();
+      clearSelectedIngredientType();
+      clearSelectedIngredientUnit();
       await clearImage();
-      setSuccess(translations("success.created"));
+
+      if (imageUploadFailed) {
+        setSuccess(translations("success.created"));
+        setWarning(translations("success.createdImageUploadFailed"));
+      } else {
+        setSuccess(translations("success.created"));
+      }
+
       onCreated?.();
     } catch (e: unknown) {
       if (e instanceof UnauthorizedError) {
@@ -308,6 +337,12 @@ export default function IngredientCreatePage({
           {error && (
             <div className="rounded-lg bg-white/10 px-3 py-2 text-sm text-red-500">
               {error}
+            </div>
+          )}
+
+          {warning && (
+            <div className="rounded-lg border bg-yellow-500/10 px-3 py-2 text-sm text-yellow-400">
+              {warning}
             </div>
           )}
         </div>

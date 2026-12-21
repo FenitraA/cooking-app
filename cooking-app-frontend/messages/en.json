@@ -187,6 +187,7 @@
     },
     "success": {
       "created": "Ingredient created successfully.",
+      "createdImageUploadFailed": "The ingredient was created successfully, but its image could not be uploaded. You can try uploading it again later.",
       "updated": "Ingredient updated successfully.",
       "imageChangeSuccess": "Ingredient image updated successfully."
     }
@@ -227,6 +228,7 @@
     },
     "success": {
       "created": "Recipe created successfully.",
+      "createdImageUploadFailed": "The recipe was created successfully, but its image could not be uploaded. You can try uploading it again later.",
       "updated": "Recipe updated successfully."
     },
     "errors": {

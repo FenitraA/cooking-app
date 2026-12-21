@@ -187,6 +187,7 @@
     },
     "success": {
       "created": "Ingrédient créé avec succès.",
+      "createdImageUploadFailed": "L'ingrédient a été créé avec succès, mais son image n'a pas pu être téléchargée. Vous pourrez réessayer ultérieurement.",
       "updated": "Ingrédient mis à jour avec succès.",
       "imageChangeSuccess": "Image de l’ingrédient mise à jour avec succès."
     }
@@ -227,6 +228,7 @@
     },
     "success": {
       "created": "Recette créée avec succès.",
+      "createdImageUploadFailed": "La recette a été créée avec succès, mais son image n'a pas pu être téléchargée. Vous pourrez réessayer ultérieurement.",
       "updated": "Recette mise à jour avec succès."
     },
     "errors": {

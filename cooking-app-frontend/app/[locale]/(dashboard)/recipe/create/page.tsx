@@ -54,6 +54,7 @@ export default function RecipeCreatePage({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
   useEffect(() => {
     const urls = image ? [URL.createObjectURL(image)] : [];
@@ -83,6 +84,7 @@ export default function RecipeCreatePage({
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    setWarning(null);
 
     if (!recipe.name.trim())
       return setError(translations("errors.requiredName"));
@@ -98,30 +100,53 @@ export default function RecipeCreatePage({
     setSubmitting(true);
 
     try {
+      // 1. Create the recipe first
       const created = await createRecipe(recipe);
       const recipeId = created.recipe.id;
 
+      // 2. Upload the image separately
+      let imageUploadFailed = false;
+
       if (image) {
-        const uploaded = await uploadImagesToCloudinary(
-          [image],
-          `recipes/${recipeId}`,
-        );
-        if (uploaded.length === 0) {
-          throw new Error(generalTranslations("errors.uploadError"));
+        try {
+          const uploaded = await uploadImagesToCloudinary(
+            [image],
+            `recipes/${recipeId}`,
+          );
+
+          if (uploaded.length === 0) {
+            throw new Error("Image upload failed");
+          }
+
+          const uploadedImage = uploaded[0];
+
+          const imageBody: RecipeImageData = {
+            id: recipeId,
+            imageUrl: uploadedImage.secureUrl,
+            storageKey: uploadedImage.publicId,
+          };
+
+          await setRecipeImage(imageBody);
+        } catch (imageError) {
+          if (imageError instanceof UnauthorizedError) {
+            throw imageError;
+          }
+
+          imageUploadFailed = true;
         }
-        const uploadedImage = uploaded[0];
-
-        const imageBody: RecipeImageData = {
-          id: recipeId,
-          imageUrl: uploadedImage.secureUrl,
-          storageKey: uploadedImage.publicId,
-        };
-
-        await setRecipeImage(imageBody);
       }
+
+      // 3. Clear the form after successful recipe creation
       clearRecipe();
       await clearImage();
-      setSuccess(translations("success.created"));
+
+      if (imageUploadFailed) {
+        setSuccess(translations("success.created"));
+        setWarning(translations("success.createdImageUploadFailed"));
+      } else {
+        setSuccess(translations("success.created"));
+      }
+
       onCreated?.();
     } catch (e: unknown) {
       if (e instanceof UnauthorizedError) {
@@ -290,6 +315,12 @@ export default function RecipeCreatePage({
             {error && (
               <div className="rounded-lg bg-white/10 px-3 py-2 text-sm text-red-500">
                 {error}
+              </div>
+            )}
+
+            {warning && (
+              <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-400">
+                {warning}
               </div>
             )}
           </div>

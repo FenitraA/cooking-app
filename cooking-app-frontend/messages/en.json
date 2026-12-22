@@ -33,6 +33,7 @@
       "cancelEditing": "Cancel editing"
     },
     "actions": {
+      "loading": "Loading...",
       "confirm": "Confirm",
       "delete": "Delete",
       "cancel": "Cancel",
@@ -87,6 +88,15 @@
     "loggingIn": "Logging In...",
     "settingTitle": "Settings",
     "description": "Change your username or password.",
+    "notifications": {
+      "title": "Notifications",
+      "description": "Manage notifications on this device.",
+      "enabled": "Notifications are enabled",
+      "disabled": "Notifications are disabled",
+      "enable": "Enable notifications",
+      "disable": "Disable notifications",
+      "notSupported": "Your browser does not support push notifications."
+    },
     "sections": {
       "changeUsername": "Change username",
       "changePassword": "Change password"

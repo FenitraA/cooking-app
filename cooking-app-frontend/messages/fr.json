@@ -33,6 +33,7 @@
       "cancelEditing": "Annuler la modification"
     },
     "actions": {
+      "loading": "Chargement...",
       "confirm": "Confirmer",
       "delete": "Supprimer",
       "cancel": "Annuler",
@@ -86,6 +87,15 @@
     "loggingIn": "Connexion en cours...",
     "settingTitle": "Paramètres",
     "description": "Modifiez votre nom d’utilisateur ou votre mot de passe.",
+    "notifications": {
+      "title": "Notifications",
+      "description": "Gérez les notifications sur cet appareil.",
+      "enabled": "Les notifications sont activées",
+      "disabled": "Les notifications sont désactivées",
+      "enable": "Activer les notifications",
+      "disable": "Désactiver les notifications",
+      "notSupported": "Votre navigateur ne prend pas en charge les notifications push."
+    },
     "sections": {
       "changeUsername": "Modifier le nom d’utilisateur",
       "changePassword": "Modifier le mot de passe"

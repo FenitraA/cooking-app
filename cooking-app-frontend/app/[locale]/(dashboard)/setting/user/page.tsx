@@ -4,9 +4,11 @@ import React, { useEffect, useState } from "react";
 import Field from "@/components/forms/Field";
 import { getErrorMessage, UnauthorizedError } from "@/lib/errors";
 import { changeUsername, changeUserPassword } from "@/lib/users/api";
+import { subscribeToPush } from "@/lib/notifications/subscribe";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/components/layout/dashboardShell";
+import { Bell, BellOff } from "lucide-react";
 
 export default function AccountSettingsForm() {
   const router = useRouter();
@@ -14,6 +16,7 @@ export default function AccountSettingsForm() {
   const generalTranslations = useTranslations("General");
 
   const { user, setUser } = useUser();
+
   const [newUsername, setNewUsername] = useState("");
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -22,17 +25,128 @@ export default function AccountSettingsForm() {
   const [savingUsername, setSavingUsername] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
 
+  // Notification states
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [notificationsSupported, setNotificationsSupported] = useState(true);
+  const [loadingNotifications, setLoadingNotifications] = useState(true);
+  const [notificationError, setNotificationError] = useState<string | null>(
+    null,
+  );
+
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   const passwordConfirmed = newPassword === confirmNewPassword;
   const usernameUnchanged = newUsername === user?.username;
 
+  // Initialize notification status
+  useEffect(() => {
+    async function checkNotificationStatus() {
+      try {
+        if (
+          !("Notification" in window) ||
+          !("serviceWorker" in navigator) ||
+          !("PushManager" in window)
+        ) {
+          setNotificationsSupported(false);
+          return;
+        }
+
+        const registration =
+          await navigator.serviceWorker.getRegistration("/");
+
+        if (!registration) {
+          setNotificationsEnabled(false);
+          return;
+        }
+
+        const subscription =
+          await registration.pushManager.getSubscription();
+
+        setNotificationsEnabled(
+          Notification.permission === "granted" && !!subscription,
+        );
+      } catch {
+        setNotificationsSupported(false);
+      } finally {
+        setLoadingNotifications(false);
+      }
+    }
+
+    checkNotificationStatus();
+  }, []);
+
   useEffect(() => {
     setNewUsername(user?.username || "");
   }, [user]);
 
-  async function submitUsername(e: React.SubmitEvent<HTMLFormElement>) {
+  async function toggleNotifications() {
+    setNotificationError(null);
+
+    try {
+      setLoadingNotifications(true);
+
+      if (notificationsEnabled) {
+        const registration =
+          await navigator.serviceWorker.getRegistration("/");
+
+        const subscription =
+          await registration?.pushManager.getSubscription();
+
+        if (subscription) {
+          // Remove subscription from backend first
+          const response = await fetch(
+            "/api/notifications/unsubscribe",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                endpoint: subscription.endpoint,
+              }),
+            },
+          );
+
+          if (!response.ok) {
+            throw new Error("Unable to disable notifications.");
+          }
+
+          // Remove local browser subscription
+          await subscription.unsubscribe();
+        }
+
+        setNotificationsEnabled(false);
+      } else {
+        // Request permission and create browser subscription
+        const subscription = await subscribeToPush();
+
+        // Register subscription with backend
+        const response = await fetch(
+          "/api/notifications/subscribe",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(subscription),
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to enable notifications.");
+        }
+
+        setNotificationsEnabled(true);
+      }
+    } catch (e: unknown) {
+      setNotificationError(getErrorMessage(e));
+    } finally {
+      setLoadingNotifications(false);
+    }
+  }
+
+  async function submitUsername(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setSuccess(null);
@@ -48,11 +162,13 @@ export default function AccountSettingsForm() {
     }
 
     setSavingUsername(true);
+
     try {
       const userRes = await changeUsername({
         id: user.id,
         newUsername: newUsername.trim(),
       });
+
       setSuccess(translations("success.usernameUpdated"));
       setUser(userRes);
     } catch (e: unknown) {
@@ -60,13 +176,14 @@ export default function AccountSettingsForm() {
         router.replace("/login");
         return;
       }
+
       setError(getErrorMessage(e));
     } finally {
       setSavingUsername(false);
     }
   }
 
-  async function submitPassword(e: React.SubmitEvent<HTMLFormElement>) {
+  async function submitPassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setSuccess(null);
@@ -75,29 +192,34 @@ export default function AccountSettingsForm() {
       setError(translations("errors.noUser"));
       return;
     }
+
     if (!oldPassword.trim()) {
       setError(translations("errors.oldPasswordRequired"));
       return;
     }
+
     if (!newPassword.trim()) {
       setError(translations("errors.newPasswordRequired"));
       return;
     }
+
     if (newPassword.length < 6) {
       setError(translations("errors.passwordMinLength"));
       return;
     }
+
     if (!passwordConfirmed) {
       setError(translations("errors.passwordsNotMatch"));
       return;
     }
 
     setSavingPassword(true);
+
     try {
       await changeUserPassword({
         id: user.id,
-        oldPassword: oldPassword,
-        newPassword: newPassword,
+        oldPassword,
+        newPassword,
       });
 
       setSuccess(translations("success.passwordUpdated"));
@@ -109,6 +231,7 @@ export default function AccountSettingsForm() {
         router.replace("/login");
         return;
       }
+
       setError(getErrorMessage(e));
     } finally {
       setSavingPassword(false);
@@ -132,16 +255,18 @@ export default function AccountSettingsForm() {
       </div>
 
       {success && (
-            <div className="rounded-lg bg-white/10 px-3 py-2 text-sm text-green-500">
-              {success}
-            </div>
-          )}
+        <div className="rounded-lg bg-white/10 px-3 py-2 text-sm text-green-500">
+          {success}
+        </div>
+      )}
+
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </div>
       )}
 
+      {/* Username */}
       <form onSubmit={submitUsername} className="space-y-4">
         <Field
           id="newUsername"
@@ -166,6 +291,73 @@ export default function AccountSettingsForm() {
 
       <div className="border-t" />
 
+      {/* Notifications */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Bell className="h-5 w-5 text-custom-sand-dune" />
+
+          <h2 className="text-base font-semibold text-custom-sand-dune">
+            {translations("notifications.title")}
+          </h2>
+        </div>
+
+        <p className="text-sm text-gray-500">
+          {translations("notifications.description")}
+        </p>
+
+        {!notificationsSupported ? (
+          <p className="text-sm text-red-500">
+            {translations("notifications.notSupported")}
+          </p>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 text-sm">
+              {notificationsEnabled ? (
+                <>
+                  <Bell className="h-4 w-4 text-green-500" />
+                  <span className="text-green-500">
+                    {translations("notifications.enabled")}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <BellOff className="h-4 w-4 text-gray-400" />
+                  <span className="text-gray-500">
+                    {translations("notifications.disabled")}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleNotifications}
+              disabled={loadingNotifications}
+              className={`h-10 rounded-lg px-5 text-sm text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${
+                notificationsEnabled
+                  ? "bg-gray-500 hover:bg-gray-600"
+                  : "bg-custom-validation-green hover:opacity-90"
+              }`}
+            >
+              {loadingNotifications
+                ? generalTranslations("actions.loading")
+                : notificationsEnabled
+                  ? translations("notifications.disable")
+                  : translations("notifications.enable")}
+            </button>
+          </div>
+        )}
+
+        {notificationError && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            {notificationError}
+          </div>
+        )}
+      </section>
+
+      <div className="border-t" />
+
+      {/* Password */}
       <form onSubmit={submitPassword} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Field
@@ -176,6 +368,7 @@ export default function AccountSettingsForm() {
             placeholder={translations("placeholders.password")}
             type="password"
           />
+
           <Field
             id="newPassword"
             label={translations("fields.newPassword")}
@@ -184,6 +377,7 @@ export default function AccountSettingsForm() {
             placeholder={translations("placeholders.password")}
             type="password"
           />
+
           <Field
             id="confirmNewPassword"
             label={translations("fields.confirmNewPassword")}

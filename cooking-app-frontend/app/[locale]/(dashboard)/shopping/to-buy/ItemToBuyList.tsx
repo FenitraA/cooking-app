@@ -359,7 +359,7 @@ export default function ItemToBuyListPage({
   }
 
   const Filters = (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-end mb-3">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-end mb-3 " >
       <div className="col-span-1">
         <Field
           icon={PackagePlus}
@@ -421,7 +421,8 @@ export default function ItemToBuyListPage({
             lg:hidden
             transition-all
             duration-300
-            ${openFilters ? "max-h-125 opacity-100" : "max-h-1 opacity-0"}
+            overflow-hidden
+            ${openFilters ? "max-h-125 opacity-100" : "max-h-0 opacity-0"}
           `}
         >
           {Filters}

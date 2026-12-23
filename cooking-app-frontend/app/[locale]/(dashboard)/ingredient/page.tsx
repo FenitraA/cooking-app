@@ -9,7 +9,7 @@ import IngredientCreatePage from "./Create";
 export default function IngredientPage() {
   const t = useTranslations("Ingredient");
   const [refreshKey, setRefreshKey] = useState(0);
-  const [createCollapsed, setCreateCollapsed] = useState(true);
+  const [createCollapsed, setCreateCollapsed] = useState(false);
 
   const triggerRefresh = () => setRefreshKey((k) => k + 1);
 

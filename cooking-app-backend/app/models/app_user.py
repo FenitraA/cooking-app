@@ -1,9 +1,11 @@
 from typing import TYPE_CHECKING
 
+
 if TYPE_CHECKING:
     from app.models.household import Household
     from app.models.refresh_token import RefreshToken
     from app.models.user_role import UserRole
+    from app.models.push_subscription import PushSubscription
 
 import uuid
 from datetime import UTC, datetime
@@ -42,5 +44,6 @@ class AppUser(Base):
 
     # Relationships
     refresh_tokens: Mapped[list["RefreshToken"]] = relationship(back_populates="user")
+    push_subscriptions: Mapped[list["PushSubscription"]] = relationship(back_populates="user")
     user_roles: Mapped[list["UserRole"]] = relationship(back_populates="user")
     household: Mapped["Household"] = relationship(back_populates="app_users")

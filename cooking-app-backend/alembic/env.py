@@ -25,6 +25,7 @@ from app.models import (
     recipe,
     recipe_ingredient,
     refresh_token,
+    push_subscription,
     role,
     seller,
     shopping,
@@ -70,7 +71,6 @@ async def run_migrations_online():
     )
 
     async with connectable.connect() as connection:
-
         def do_run_migrations(sync_conn):
             context.configure(
                 connection=sync_conn,

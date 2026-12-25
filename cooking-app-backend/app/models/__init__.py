@@ -16,6 +16,7 @@ from .planning_recipe import PlanningRecipe
 from .recipe import Recipe
 from .recipe_ingredient import RecipeIngredient
 from .refresh_token import RefreshToken
+from .push_subscription import PushSubscription
 from .role import Role
 from .seller import Seller
 from .shopping import Shopping

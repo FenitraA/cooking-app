@@ -12,7 +12,7 @@ from app.api.v1.endpoints import (
     shopping_api,
     shopping_item_api,
     user_api,
-    stat_api,
+    stat_api, notification_api,
 )
 
 api_router = APIRouter()
@@ -28,3 +28,4 @@ api_router.include_router(shopping_api.router, prefix="/shoppings")
 api_router.include_router(item_category_api.router, prefix="/item-categories")
 api_router.include_router(cloudinary_api.router, prefix="/cloudinary")
 api_router.include_router(stat_api.router, prefix="/stats")
+api_router.include_router(notification_api.router, prefix="/notifications")

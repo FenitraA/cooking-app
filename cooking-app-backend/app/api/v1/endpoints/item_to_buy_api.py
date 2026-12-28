@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1.cache_utils import household_aware_key_builder
 from app.core.config import settings
 from app.core.security import limiter, require_roles
+import logging
 from app.crud.item_to_buy_crud import item_to_buy_crud_instance
 from app.db.database import get_db
 from app.schemas.item_to_buy import (
@@ -17,9 +18,11 @@ from app.schemas.item_to_buy import (
     ItemToBuySearchResult,
     ItemToBuyUpdateData,
 )
+from app.services.push_notification_service import PushNotificationService
 
 router = APIRouter(tags=["ItemsToBuy"])
 
+logger = logging.getLogger(__name__)
 
 @router.post("", response_model=ItemToBuyBase)
 @limiter.limit("5/minute")
@@ -33,6 +36,15 @@ async def create_item_to_buy(
     data.ref_household_id = current_user["ref_household_id"]
     result = await item_to_buy_crud_instance.create(db, data)
     await db.commit()
+    logger.info("Notification debut")
+    await PushNotificationService.send_to_household(
+        db=db,
+        household_id=data.ref_household_id,
+        title="Created!",
+        body="New item to buy created",
+        url="/shopping/to-buy",
+    )
+    logger.info("Notification end")
     await FastAPICache.clear(namespace="items_to_buy:list")
     return result
 

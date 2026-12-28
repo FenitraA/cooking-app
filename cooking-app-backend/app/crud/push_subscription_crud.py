@@ -1,7 +1,7 @@
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import PushSubscription
+from app.models import PushSubscription, Household, AppUser
 
 
 class PushSubscriptionCRUD:
@@ -19,7 +19,7 @@ class PushSubscriptionCRUD:
     async def get_by_user(
             self,
             db: AsyncSession,
-            user_id: int,
+            user_id: str,
     ):
         result = await db.scalars(
             select(PushSubscription).where(
@@ -29,15 +29,30 @@ class PushSubscriptionCRUD:
 
         return result.all()
 
+    async def get_by_household(
+            self,
+            db: AsyncSession,
+            household_id: str,
+    ):
+        result = await db.scalars(
+            select(PushSubscription)
+            .join(AppUser, AppUser.id == PushSubscription.ref_user_id)
+            .where(
+                AppUser.ref_household_id == household_id
+            )
+        )
+
+        return result.all()
+
     async def create(
             self,
             db: AsyncSession,
-            user_id: int,
+            user_id: str,
             endpoint: str,
             subscription: dict,
     ):
         instance = PushSubscription(
-            user_id=user_id,
+            ref_user_id=user_id,
             endpoint=endpoint,
             subscription=subscription,
         )

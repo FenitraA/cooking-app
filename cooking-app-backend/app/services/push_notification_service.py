@@ -1,27 +1,34 @@
 import asyncio
 import json
 
+import logging
 from pywebpush import webpush, WebPushException
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.crud.push_subscription_crud import push_subscription_crud_instance
 from app.core.config import settings
+from py_vapid import Vapid02
+
+logger = logging.getLogger(__name__)
 
 
 class PushNotificationService:
 
     @staticmethod
-    async def send_to_user(
+    async def send_to_household(
             db: AsyncSession,
-            user_id: int,
-            title: str,
-            body: str,
+            household_id: str | None = None,
+            title: str = "Notification title",
+            body: str = "This is a notification",
             url: str = "/",
     ):
 
+        private_key = settings.VAPID_PRIVATE_KEY.replace("\\n", "\n").strip()
+
+        vapid = Vapid02.from_pem(private_key.encode("utf-8"))
         subscriptions = (
-            await push_subscription_crud_instance.get_by_user(
+            await push_subscription_crud_instance.get_by_household(
                 db,
-                user_id,
+                household_id,
             )
         )
 
@@ -34,13 +41,13 @@ class PushNotificationService:
         for subscription in subscriptions:
 
             try:
+                logger.info("Found subscription for %s", household_id)
+
                 await asyncio.to_thread(
                     webpush,
                     subscription_info=subscription.subscription,
                     data=payload,
-                    vapid_private_key=settings.VAPID_PRIVATE_KEY.replace(
-                        "\\n", "\n"
-                    ),
+                    vapid_private_key=vapid,
                     vapid_claims={
                         "sub": settings.VAPID_CLAIMS_EMAIL
                     },

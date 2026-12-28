@@ -9,6 +9,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/components/layout/dashboardShell";
 import { Bell, BellOff } from "lucide-react";
+import { pushSubscription } from "@/lib/notifications/api";
+import { toPushSubscriptionData } from "@/lib/notifications/types";
 
 export default function AccountSettingsForm() {
   const router = useRouter();
@@ -122,25 +124,18 @@ export default function AccountSettingsForm() {
         const subscription = await subscribeToPush();
 
         // Register subscription with backend
-        const response = await fetch(
-          "/api/notifications/subscribe",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(subscription),
-          },
-        );
-
-        if (!response.ok) {
-          throw new Error("Unable to enable notifications.");
-        }
+        const response = await pushSubscription(toPushSubscriptionData(subscription)) 
 
         setNotificationsEnabled(true);
       }
     } catch (e: unknown) {
-      setNotificationError(getErrorMessage(e));
+      if (e instanceof UnauthorizedError) {
+        router.replace("/login");
+        return;
+      }
+
+      const msg = getErrorMessage(e);
+      setNotificationError(translations("errors.createFailed", { message: msg }));
     } finally {
       setLoadingNotifications(false);
     }

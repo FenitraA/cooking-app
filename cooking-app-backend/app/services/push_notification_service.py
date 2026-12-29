@@ -51,15 +51,30 @@ class PushNotificationService:
                     vapid_claims={
                         "sub": settings.VAPID_CLAIMS_EMAIL
                     },
+                    ttl=3600,  # Keep the notification available for up to one hour
                 )
 
+
             except WebPushException as exc:
+                logger.exception("Push notification failed")
 
                 status_code = (
                     exc.response.status_code
                     if exc.response is not None
                     else None
                 )
+
+                if exc.response is not None:
+
+                    logger.error("HTTP status: %s", status_code)
+
+                    logger.error("Response body: %s", exc.response.text)
+
+                    logger.error("Response headers: %s", exc.response.headers)
+
+                else:
+
+                    logger.error("No HTTP response received: %s", exc)
 
                 if status_code in (404, 410):
                     await push_subscription_crud_instance.delete(

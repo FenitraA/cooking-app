@@ -6,6 +6,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
+import logging
 
 from app.api.v1.api import api_router
 from app.api.v1.cache_utils import lifespan
@@ -24,6 +25,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
 
 # Middleware to add cache control headers
 class CacheControlMiddleware(BaseHTTPMiddleware):

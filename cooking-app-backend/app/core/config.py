@@ -35,6 +35,10 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: list[str]
     CORS_ORIGIN_REGEX: str
+    
+    VAPID_PRIVATE_KEY: str
+    VAPID_PUBLIC_KEY: str
+    VAPID_CLAIMS_EMAIL: str
 
     model_config = ConfigDict(env_file=".env")
 

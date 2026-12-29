@@ -5,7 +5,6 @@ import { useEffect } from "react";
 
 export function ServiceWorkerRegister() {
   useEffect(() => {
-    // Avoid service worker interference during Next.js development.
     if (process.env.NODE_ENV !== "production") {
       return;
     }
@@ -17,29 +16,41 @@ export function ServiceWorkerRegister() {
 
     async function registerServiceWorker() {
       try {
-        const registration = await navigator.serviceWorker.register(
-          "/sw.js",
-          {
+        const registration =
+          await navigator.serviceWorker.register("/sw.js", {
             scope: "/",
-          },
+          });
+
+        console.info(
+          "Service worker registered:",
+          registration.scope,
         );
 
-        console.info("Service worker registered:", registration.scope);
-
         registration.addEventListener("updatefound", () => {
-          console.info("A new service worker version was found.");
+          const installingWorker = registration.installing;
+
+          console.info("New service worker found.");
+
+          installingWorker?.addEventListener("statechange", () => {
+            console.info(
+              "New service worker state:",
+              installingWorker.state,
+            );
+          });
         });
 
-        const activeWorker = registration.active;
+        const activeRegistration =
+          await navigator.serviceWorker.ready;
 
-        if (activeWorker) {
-          console.info(
-            "Active service worker:",
-            activeWorker.state,
-          );
-        }
+        console.info(
+          "Active service worker:",
+          activeRegistration.active?.state,
+        );
       } catch (error) {
-        console.error("Service worker registration failed:", error);
+        console.error(
+          "Service worker registration failed:",
+          error,
+        );
       }
     }
 

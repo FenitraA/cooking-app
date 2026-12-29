@@ -36,3 +36,14 @@ export function toPushSubscriptionData(
     },
   };
 }
+export function toPushUnSubscriptionData(
+  subscription: PushSubscriptionJSON
+): PushUnsubscriptionData {
+  if (!subscription.endpoint ) {
+    throw new Error("Invalid data");
+  }
+
+  return {
+    endpoint: subscription.endpoint
+  };
+}

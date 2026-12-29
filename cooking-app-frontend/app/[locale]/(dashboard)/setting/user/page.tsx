@@ -9,8 +9,11 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/components/layout/dashboardShell";
 import { Bell, BellOff } from "lucide-react";
-import { pushSubscription } from "@/lib/notifications/api";
-import { toPushSubscriptionData } from "@/lib/notifications/types";
+import { pushSubscription, unsubscribe } from "@/lib/notifications/api";
+import {
+  toPushSubscriptionData,
+  toPushUnSubscriptionData,
+} from "@/lib/notifications/types";
 
 export default function AccountSettingsForm() {
   const router = useRouter();
@@ -54,16 +57,14 @@ export default function AccountSettingsForm() {
           return;
         }
 
-        const registration =
-          await navigator.serviceWorker.getRegistration("/");
+        const registration = await navigator.serviceWorker.getRegistration("/");
 
         if (!registration) {
           setNotificationsEnabled(false);
           return;
         }
 
-        const subscription =
-          await registration.pushManager.getSubscription();
+        const subscription = await registration.pushManager.getSubscription();
 
         setNotificationsEnabled(
           Notification.permission === "granted" && !!subscription,
@@ -89,30 +90,13 @@ export default function AccountSettingsForm() {
       setLoadingNotifications(true);
 
       if (notificationsEnabled) {
-        const registration =
-          await navigator.serviceWorker.getRegistration("/");
+        const registration = await navigator.serviceWorker.getRegistration("/");
 
-        const subscription =
-          await registration?.pushManager.getSubscription();
+        const subscription = await registration?.pushManager.getSubscription();
 
         if (subscription) {
           // Remove subscription from backend first
-          const response = await fetch(
-            "/api/notifications/unsubscribe",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                endpoint: subscription.endpoint,
-              }),
-            },
-          );
-
-          if (!response.ok) {
-            throw new Error("Unable to disable notifications.");
-          }
+          await unsubscribe(toPushUnSubscriptionData(subscription));
 
           // Remove local browser subscription
           await subscription.unsubscribe();
@@ -124,7 +108,7 @@ export default function AccountSettingsForm() {
         const subscription = await subscribeToPush();
 
         // Register subscription with backend
-        const response = await pushSubscription(toPushSubscriptionData(subscription)) 
+        await pushSubscription(toPushSubscriptionData(subscription));
 
         setNotificationsEnabled(true);
       }
@@ -135,7 +119,9 @@ export default function AccountSettingsForm() {
       }
 
       const msg = getErrorMessage(e);
-      setNotificationError(translations("errors.createFailed", { message: msg }));
+      setNotificationError(
+        generalTranslations("error", { message: msg }),
+      );
     } finally {
       setLoadingNotifications(false);
     }
@@ -343,7 +329,7 @@ export default function AccountSettingsForm() {
         )}
 
         {notificationError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <div className="rounded-lg bg-white/10 px-3 py-2 text-sm text-red-500">
             {notificationError}
           </div>
         )}

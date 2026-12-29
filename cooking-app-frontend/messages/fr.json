@@ -17,6 +17,7 @@
     "deleteConfirmationMessage": "Êtes-vous sûr de vouloir supprimer cet élément ?",
     "deleteBatchConfirmationMessage": "Êtes-vous sûr de vouloir supprimer les éléments sélectionnés ?",
     "noResults": "Aucun résultat trouvé",
+    "error": "Un erreur est survenue: {message}",
     "add": "Ajouter",
     "unitPiece": "pc",
     "deleting": "Suppression...",

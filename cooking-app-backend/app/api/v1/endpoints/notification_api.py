@@ -64,7 +64,7 @@ async def unsubscribe(
         str(data.endpoint),
     )
 
-    if existing and existing.user_id == current_user["id"]:
+    if existing and existing.ref_user_id == current_user["id"]:
         await push_subscription_crud_instance.delete(
             db,
             existing,

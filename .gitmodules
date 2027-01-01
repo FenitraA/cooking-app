@@ -1,0 +1,6 @@
+[submodule "cooking-app-backend/shared/translations"]
+	path = cooking-app-backend/shared/translations
+	url = https://github.com/FenitraA/cooking-app-shared-translations.git
+[submodule "cooking-app-frontend/shared/translations"]
+	path = cooking-app-frontend/shared/translations
+	url = https://github.com/FenitraA/cooking-app-shared-translations.git
